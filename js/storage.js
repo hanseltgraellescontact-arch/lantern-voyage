@@ -42,9 +42,24 @@ var Store = (function () {
     };
   }
 
+  /* A second copy of the save lives in IndexedDB. If the browser ever loses the main copy, it is brought back. */
+  function idb(cb) { try { var r = indexedDB.open('lanternVoyageSafe', 1); r.onupgradeneeded = function () { r.result.createObjectStore('s'); }; r.onsuccess = function () { cb(r.result); }; } catch (e) {} }
+  var mirrorT = null;
+  function mirror() { clearTimeout(mirrorT); mirrorT = setTimeout(function () { var j; try { j = localStorage.getItem(KEY); } catch (e) {} if (j) idb(function (db) { try { db.transaction('s', 'readwrite').objectStore('s').put(j, 'save'); } catch (e) {} }); }, 1200); }
+  function hasKids(j) { try { return JSON.parse(j).profiles.some(function (p) { return !p.preview; }); } catch (e) { return false; } }
+  function rescue() {
+    idb(function (db) { try { var g = db.transaction('s').objectStore('s').get('save'); g.onsuccess = function () {
+      var j = g.result; if (!j || !hasKids(j)) return;
+      var cur = null; try { cur = localStorage.getItem(KEY); } catch (e) {}
+      if (cur && hasKids(cur)) return;
+      try { localStorage.setItem(KEY, j); location.reload(); } catch (e) {}
+    }; } catch (e) {} });
+  }
   function load() {
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist(); } catch (e) {}
     try {
       var raw = localStorage.getItem(KEY);
+      if (!raw || !hasKids(raw)) rescue();
       data = raw ? JSON.parse(raw) : blank();
     } catch (e) { data = blank(); }
     if (!data.settings) data.settings = blankSettings();
@@ -74,7 +89,7 @@ var Store = (function () {
     // another copy saved since this one last read: take its data first, so this copy's old values don't erase it
     if (stamp && storedStamp() > stamp) { var keepId = data.activeId; adopt(); if (keepId && data.profiles.some(function (x) { return x.id === keepId; })) data.activeId = keepId; return false; }
     data.savedAt = Date.now();
-    try { localStorage.setItem(KEY, JSON.stringify(data)); stamp = data.savedAt; return true; }
+    try { localStorage.setItem(KEY, JSON.stringify(data)); stamp = data.savedAt; mirror(); return true; }
     catch (e) { U.toast('Could not save progress on this computer.'); return false; }
   }
   window.addEventListener('storage', function (e) {
@@ -85,8 +100,19 @@ var Store = (function () {
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible' && window.__staleGoTitle) { window.__staleGoTitle = false; if (window.App) App.go('title'); } });
   function get() { return data; }
   /* A few settings have their own values for the 1st-grade harbor course (shorter days). */
+  /* Arcade tokens: one for every few new lessons passed, plus one for each review/challenge. 1st grade gets one every
+     2 lessons (about one a day) and at most 2 a day, so the arcade stays a treat. A parent can change both per child. */
+  function tokenEvery(p) { var o = p.over || {}; return o.tokenEvery || (p.course === 'harbor' ? 2 : 3); }
+  function tokenCap(p) { var o = p.over || {}; return o.tokenCap !== undefined && o.tokenCap !== null ? o.tokenCap : (p.course === 'harbor' ? 2 : 0); }
+  function lessonsToToken(p) { return Math.max(1, tokenEvery(p) - (p.passedSinceToken || 0)); }
+  function giveToken(p) {
+    var t = U.today(); if (!p.tokensDay || p.tokensDay.date !== t) p.tokensDay = { date: t, n: 0 };
+    var cap = tokenCap(p); if (cap && p.tokensDay.n >= cap) return false;
+    p.arcadeTokens++; p.tokensDay.n++; return true;
+  }
   function setting(p, key) {
     var s = data.settings;
+    if (p && p.over && p.over[key] !== undefined && p.over[key] !== null) return p.over[key]; // this child's own limit (Parent area)
     if (p && p.course === 'harbor' && s.harbor && s.harbor[key] !== undefined) return s.harbor[key];
     return s[key];
   }
@@ -205,7 +231,7 @@ var Store = (function () {
     }).catch(function () { return []; });
   }
 
-  return { load: load, save: save, get: get, setting: setting, active: active, setActive: setActive, children: children, addChild: addChild,
+  return { lessonsToToken: lessonsToToken, tokenEvery: tokenEvery, giveToken: giveToken, load: load, save: save, get: get, setting: setting, active: active, setActive: setActive, children: children, addChild: addChild,
     islandState: islandState, questState: questState, addError: addError, countToday: countToday, countQuest: countQuest, recordSkill: recordSkill, skillState: skillState,
     addTime: addTime, minutesOn: minutesOn, todayStats: todayStats, goalDots: goalDots, minutesBetween: minutesBetween,
     exportAll: exportAll, exportProfile: exportProfile, importText: importText,

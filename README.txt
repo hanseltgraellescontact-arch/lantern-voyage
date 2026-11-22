@@ -1,5 +1,34 @@
-THE LANTERN VOYAGE + LANTERN HARBOR - Demo 10
+THE LANTERN VOYAGE + LANTERN HARBOR - Demo 11
 =============================================
+
+WHAT'S NEW IN DEMO 11 (Parent area > Children)
+- "Where [child] is now": shows the next lesson. "Start the next lesson at"
+  moves a child forward (lessons in between are marked skipped, earlier
+  lighthouses lit) or back (lessons from there on open again). Undo button.
+- Lesson order: in order, or free choice of any built lesson.
+- Each child's own daily goal, time limit and most quests per day
+  (default = the Settings page).
+- Give or take away shells. A "Parent changes" log records every change.
+- Arcade Cove for Lantern Harbor too, with 1st-grade versions of all five games
+  (counting on, numbers and dots, adding to 6), slower; 3 games to start, one more per
+  finished district. Tokens: every 2 new lessons for 1st grade (max 2 a day), every
+  3 quests for 3rd grade; parents can change both per child. Arcade time is a treat and
+  is not counted as school time. The Arcade button says how many lessons are left.
+- "Show me why": after a wrong whole-number answer, a number line shows where the
+  child's answer lands (and, after the last try, the right answer and the hops).
+- Practice adjusts: 3 quick right answers in a row skip ahead; a miss brings an
+  easier one first. Lessons already passed get a shorter practice.
+- Beat-your-best warm-up: the warm-up shows a new record when all are right and
+  faster than before. Lantern Harbor lessons now start with a 3-question warm-up.
+- Collections: a new sea creature (with a true fact) joins the Tide Pool for each
+  mastered skill and each finished island/district; surprise chests (about 1 in 4
+  passed lessons, at most one a day) give shells or treasures. See the Logbook.
+- Parent page: "This week" card (time, lessons, average, strongest and weakest skill,
+  one hands-on idea). Hints and keys are read only when tapped; lessons have a
+  "Skip to practice" button. The save is also kept in a second copy and restored.
+- Note: saves live in the browser for each web address. The GitHub link and a
+  copy opened from a folder keep separate saves; use Profiles & backup >
+  Export / Import to move a child between them.
 
 WHAT'S NEW IN DEMO 10
 - Practice clock: "Today X min" sits in the top corner for each child. It counts

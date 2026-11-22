@@ -82,8 +82,11 @@ var Parent = (function () {
       '<div class="muted">Course: <b>' + U.esc(crs.name) + '</b> (' + U.esc(crs.grade) + ') <button class="btn small plain noprint" id="course">Change course</button><br>Profile started ' + p.created + ' · ' + p.shells + ' shells · ' +
       (hb ? 'rank: ' + U.esc(Harbor.rankName(p)) + ' · boat parts: ' + CONTENT.courses.harbor.finished(p) + ' · egg: ' + (p.egg.hatched ? 'hatched' : p.egg.found ? 'found' : 'not yet') : p.arcadeTokens + ' arcade tokens · parrot: ' + U.esc(p.parrotName)) + '</div>';
     var today = p.log.filter(function (l) { return l.date === U.today(); });
-    html += '<p><b>Today:</b> ' + (today.length ? today.map(function (l) { return U.esc(l.title) + ' ' + l.score + '%' + (l.pass ? ' ✓' : ''); }).join(' · ') : 'no quests yet') + '</p></div></div>';
+    var arcM = Math.round(((p.arcadeTime || {})[U.today()] || 0) / 60);
+    html += '<p><b>Today:</b> ' + (today.length ? today.map(function (l) { return U.esc(l.title) + ' ' + l.score + '%' + (l.pass ? ' ✓' : ''); }).join(' · ') : 'no quests yet') +
+      '<br><span class="muted">School time today: ' + Math.round(((p.time || {})[U.today()] || 0) / 60) + ' min · Arcade (not counted as school): ' + arcM + ' min</span></p></div></div>';
 
+    html += weekCard(p) + adminBox(p);
     var flagged = [];
     if (hb) html += readinessReport(p);
     Object.keys(CONTENT.islands).filter(function (id) { return (CONTENT.islands[id].course || 'voyage') === (p.course || 'voyage'); }).forEach(function (id) {
@@ -140,10 +143,12 @@ var Parent = (function () {
           U.$$('[data-c]', o).forEach(function (b) { b.onclick = function () { p.course = b.getAttribute('data-c'); p.mapHintSeen = false; if (p.course === 'harbor' && !p.harborIntro) { p.introSeen = false; p.harborIntro = true; } Store.save(); api.close(); App.go('parent'); }; });
         });
     };
+    bindAdmin(body, p);
     U.$$('[data-reset]', body).forEach(function (b) {
       b.onclick = function () {
         var a = b.getAttribute('data-reset').split('|');
         U.confirmBox('Clear this quest so it can be played again? Later quests stay unlocked.', 'Repeat quest', function () {
+          snapshot(p, 'repeat ' + a[1]); logAdmin(p, 'Repeat quest ' + a[1]);
           var isl = Store.islandState(p, a[0]); delete isl.quests[a[1]];
           var q = CONTENT.islands[a[0]].quests.filter(function (x) { return x.id === a[1]; })[0];
           if (q.kind === 'boss' || q.finale) isl.lit = false;
@@ -155,6 +160,7 @@ var Parent = (function () {
       b.onclick = function () {
         var a = b.getAttribute('data-skip').split('|');
         U.confirmBox('Mark this quest as complete so the next one unlocks?', 'Skip quest', function () {
+          snapshot(p, 'skip ' + a[1]); logAdmin(p, 'Skipped quest ' + a[1]);
           var qs = Store.questState(p, a[0], a[1]); qs.done = true; qs.flagged = false; qs.skipped = true;
           var q = CONTENT.islands[a[0]].quests.filter(function (x) { return x.id === a[1]; })[0];
           if (q.kind === 'boss' || q.finale) Store.islandState(p, a[0]).lit = true;
@@ -192,6 +198,153 @@ var Parent = (function () {
 
 
   /* K5 readiness: one row per concept. Helper's Yard teaches one concept per lesson; 80% or more on a lesson's practice shows it is ready. */
+
+  /* ---------- course position: where a child is, and moving the start point ---------- */
+  function courseIslands(p) {
+    var ids = p.course === 'harbor' ? CONTENT.courses.harbor.districts.map(function (d) { return d.id; }) : CONTENT.seas[0].islands.map(function (i) { return i.id; });
+    return ids.filter(function (id) { return CONTENT.islands[id] && (CONTENT.islands[id].course || 'voyage') === (p.course || 'voyage'); }).map(function (id) { return CONTENT.islands[id]; });
+  }
+  function courseSteps(p) { var out = []; courseIslands(p).forEach(function (isl) { isl.quests.forEach(function (q) { out.push({ isl: isl, q: q }); }); }); return out; }
+  function wherePos(p) { // index of the next lesson in the whole course (steps.length = finished)
+    var steps = courseSteps(p);
+    for (var i = 0; i < steps.length; i++) {
+      var st = p.progress[steps[i].isl.id];
+      if (st && st.lit) continue;
+      if (!Store.questState(p, steps[i].isl.id, steps[i].q.id).done) return i;
+    }
+    return steps.length;
+  }
+  function stepLabel(x) { return x.isl.name + ' · ' + x.q.num + '. ' + x.q.title + (x.q.lesson ? ' (BJU lesson ' + x.q.lesson + ')' : ''); }
+  function logAdmin(p, text) { p.adminLog = p.adminLog || []; p.adminLog.push({ when: new Date().toISOString().slice(0, 16).replace('T', ' '), text: text }); if (p.adminLog.length > 60) p.adminLog.shift(); }
+  function snapshot(p, label) { p.undo = { label: label, when: U.today(), data: JSON.stringify({ progress: p.progress, egg: p.egg, lastIsland: p.lastIsland, shells: p.shells }) }; }
+  function moveTo(p, target) {
+    var steps = courseSteps(p), t = steps[target], before = true;
+    snapshot(p, 'moved to ' + (t ? stepLabel(t) : 'the end'));
+    courseIslands(p).forEach(function (isl) {
+      var st = Store.islandState(p, isl.id);
+      var tIsl = t && t.isl.id === isl.id;
+      if (before && !tIsl) { // whole island is behind the new start point
+        st.lit = true; st.storySeen = true; st.pretestDone = true;
+        isl.quests.forEach(function (q) { var qs = Store.questState(p, isl.id, q.id); if (!qs.done) { qs.done = true; qs.skipped = true; qs.flagged = false; } });
+        return;
+      }
+      if (tIsl) {
+        st.lit = false; st.pretestDone = true; before = false;
+        isl.quests.forEach(function (q) {
+          var qs = Store.questState(p, isl.id, q.id);
+          if (q.num < t.q.num) { if (!qs.done) { qs.done = true; qs.skipped = true; qs.flagged = false; } }
+          else { qs.done = false; qs.skipped = false; qs.testedOut = false; qs.pretested = false; qs.flagged = false; }
+        });
+        return;
+      }
+      // islands after the start point: closed again, to be played in order (their check can be taken again)
+      st.lit = false; st.pretestDone = false; st.earlyTried = null;
+      isl.quests.forEach(function (q) { var qs = Store.questState(p, isl.id, q.id); qs.done = false; qs.skipped = false; qs.testedOut = false; qs.pretested = false; qs.flagged = false; });
+    });
+    if (p.course === 'harbor' && t && t.isl.id !== 'H0') p.egg.found = true;
+    if (t) p.lastIsland = t.isl.id;
+    logAdmin(p, 'Next lesson set to ' + (t ? stepLabel(t) : 'course finished'));
+    Store.save();
+  }
+  /* "This week" at a glance (like Prodigy's report card): time, lessons, strongest and weakest skill, one hands-on idea */
+  var IDEAS = [
+    [/count|numeral|dots|tally|teen|number|order|compare|missing|next/i, 'Count real things together: spoons, socks or crackers. Line them up and touch each one as you say the number.'],
+    [/add|plus|sum|turn|names|make10|ten/i, 'Act out adding with snacks: "3 grapes and 2 more grapes." Hop it on a chalk number line on the driveway.'],
+    [/sub|take|minus|less/i, 'Take-away with toy cars: park 7, drive 2 away, count what is left. Then hop back on a number line.'],
+    [/coin|penny|nickel|dime|quarter|money/i, 'Play store with real coins: price a few toys at 5¢ to 25¢ and let them pay you.'],
+    [/clock|time|hour|day|calendar/i, 'Read the kitchen clock at every meal, and name the day of the week each morning.'],
+    [/fraction|part|share|half|third|fourth|equal/i, 'Cut a sandwich or a tortilla into equal parts together, and name the parts.'],
+    [/shape|solid|plane|side|vertic|symmetry|geometry|pyramid|cube/i, 'Shape hunt: find a cube, a cylinder and a cone in the house; count corners and flat faces.'],
+    [/measure|cm|meter|gram|kg|liter|longer|shorter|thermo|temp/i, 'Measure things with a ruler or kitchen scale, and guess first, then check.'],
+    [/graph|tally|chart/i, 'Make a picture graph of everyone\'s favorite fruit on paper, then ask "how many more?"'],
+    [/mul|times|group|div|skip/i, 'Make equal groups with buttons or beans, and skip-count them together.'],
+    [/place|digit|thousand|hundred|expanded|pv/i, 'Build numbers with bundles: loose craft sticks for ones, rubber-banded tens, and a hundred bundle.']
+  ];
+  function weekCard(p) {
+    var end = new Date(), days = [];
+    for (var i = 0; i < 7; i++) { var d = new Date(end.getTime() - i * 864e5); days.push(ds(d)); }
+    var mins = 0, arc = 0; days.forEach(function (d) { mins += (p.time[d] || 0) / 60; arc += ((p.arcadeTime || {})[d] || 0) / 60; });
+    var logs = p.log.filter(function (l) { return days.indexOf(l.date) >= 0; }), passed = logs.filter(function (l) { return l.pass; });
+    var avg = logs.length ? Math.round(logs.reduce(function (a, l) { return a + l.score; }, 0) / logs.length) : null;
+    var SN = {}; Object.keys(CONTENT.islands).forEach(function (id) { var m = CONTENT.islands[id].skillNames || {}; Object.keys(m).forEach(function (k) { SN[k] = m[k]; }); });
+    var act = Object.keys(p.skills || {}).filter(function (k) { var s = p.skills[k]; return SN[k] && s.recent.length >= 3 && Object.keys(s.days).some(function (d) { return days.indexOf(d) >= 0; }); })
+      .map(function (k) { var s = p.skills[k], acc = s.recent.reduce(function (a, b) { return a + b; }, 0) / s.recent.length; return { k: k, acc: acc, n: s.n }; });
+    act.sort(function (a, b) { return b.acc - a.acc || b.n - a.n; });
+    var best = act[0], worst = act.length > 1 ? act[act.length - 1] : null;
+    if (worst && worst.acc >= 0.8) worst = null;
+    var idea = '';
+    if (worst) { var nm = worst.k + ' ' + (SN[worst.k] || ''); IDEAS.some(function (x) { if (x[0].test(nm)) { idea = x[1]; return true; } return false; }); }
+    var newC = p.collect ? p.collect.creatures.length : 0;
+    return '<div class="weekcard"><h3>📅 This week (last 7 days)</h3><div class="weekgrid">' +
+      '<div><b>' + hm(mins) + '</b><span>school time</span></div>' +
+      '<div><b>' + passed.length + '</b><span>lessons passed</span></div>' +
+      '<div><b>' + (avg === null ? '—' : avg + '%') + '</b><span>average score</span></div>' +
+      '<div><b>' + hm(arc) + '</b><span>arcade (treat)</span></div></div>' +
+      '<p>💪 <b>Strongest:</b> ' + (best ? U.esc(SN[best.k]) + ' (' + Math.round(best.acc * 100) + '% of recent answers right)' : 'not enough practice yet this week') + '<br>' +
+      '🎯 <b>Needs work:</b> ' + (worst ? U.esc(SN[worst.k]) + ' (' + Math.round(worst.acc * 100) + '% of recent answers right)' : 'nothing stands out. Nice work!') + '</p>' +
+      (idea ? '<p class="hintbox">🧺 <b>Try this together:</b> ' + U.esc(idea) + '</p>' : '') +
+      '<p class="muted">Collections: ' + newC + ' sea creatures · ' + (p.collect ? p.collect.treasures.length : 0) + ' treasures · ' + p.arcadeTokens + ' arcade token' + (p.arcadeTokens === 1 ? '' : 's') + ' waiting</p></div>';
+  }
+  function adminBox(p) {
+    var steps = courseSteps(p), pos = wherePos(p), cur = steps[pos], d = Store.get().settings, hb = p.course === 'harbor';
+    var opts = '', lastIsl = null;
+    steps.forEach(function (x, i) {
+      if (x.isl !== lastIsl) { opts += (lastIsl ? '</optgroup>' : '') + '<optgroup label="' + U.esc(x.isl.name + ' — ' + (x.isl.bju || '')) + '">'; lastIsl = x.isl; }
+      opts += '<option value="' + i + '"' + (i === pos ? ' selected' : '') + '>' + U.esc(x.q.num + '. ' + x.q.title + (x.q.lesson ? ' (lesson ' + x.q.lesson + ')' : '')) + (i === pos ? ' ← now' : '') + '</option>';
+    });
+    opts += '</optgroup>';
+    var o = p.over || {};
+    function sel(id, list, val, fmt) { return '<select id="' + id + '" class="textin" style="max-width:240px"><option value="">Default: ' + fmt(Store.setting(Object.assign({}, p, { over: {} }), id === 'ogoal' ? 'sessionGoal' : id === 'omax' ? 'maxMinutes' : 'dailyLimit')) + '</option>' +
+      list.map(function (n) { return '<option value="' + n + '"' + (val === n ? ' selected' : '') + '>' + fmt(n) + '</option>'; }).join('') + '</select>'; }
+    var mins = function (n) { return n ? n + ' minutes' : 'no limit'; }, qn = function (n) { return n ? n + ' quest' + (n > 1 ? 's' : '') : 'no limit'; };
+    var log = (p.adminLog || []).slice(-12).reverse();
+    return '<div class="adminbox noprint">' +
+      '<h3>📍 Where ' + U.esc(p.name) + ' is now</h3>' +
+      '<p style="font-size:1.1rem">Next lesson: <b>' + (cur ? U.esc(stepLabel(cur)) : 'the course is finished 🎉') + '</b></p>' +
+      '<div class="row" style="flex-wrap:wrap;gap:8px;align-items:center"><label><b>Start the next lesson at:</b> <select id="startat" class="textin" style="max-width:520px">' + opts + '<option value="' + steps.length + '"' + (pos === steps.length ? ' selected' : '') + '>Course finished (everything marked done)</option></select></label>' +
+      '<button class="btn" id="setstart">Move here</button>' + (p.undo ? '<button class="btn plain" id="undo" title="' + U.esc(p.undo.label) + '">↶ Undo last change</button>' : '') + '</div>' +
+      '<p class="muted">Forward: the lessons before it are marked <i>skipped</i> (no stars) and earlier lighthouses are lit' + (hb ? ', so earned boat parts and the egg come with them' : '') + '. Back: the lessons from there on open again to be replayed. Scores, skill mastery, time and the history below are always kept.</p>' +
+      '<div class="row" style="flex-wrap:wrap;gap:22px;margin-top:6px;align-items:flex-start">' +
+      '<div><div class="label">Lesson order</div><label class="row"><input type="radio" name="order" value="seq"' + (p.freePlay ? '' : ' checked') + '> In order (recommended)</label><label class="row"><input type="radio" name="order" value="free"' + (p.freePlay ? ' checked' : '') + '> Free choice: any lesson on any built ' + (hb ? 'district' : 'island') + '</label></div>' +
+      '<div><div class="label">This child\'s limits</div>' +
+      '<div class="muted">Daily goal</div>' + sel('ogoal', [1, 2, 3, 4, 5], o.sessionGoal, qn) +
+      '<div class="muted">Daily time limit</div>' + sel('omax', [0, 15, 20, 25, 30, 35, 40, 45, 50, 60], o.maxMinutes, mins) +
+      (hb ? '' : '<div class="muted">Most quests per day</div>' + sel('olim', [0, 1, 2, 3, 4, 5], o.dailyLimit, qn)) + '</div>' +
+      '<div><div class="label">Arcade tokens</div><div class="muted">One token every</div><select id="otok" class="textin" style="max-width:240px">' +
+        [[null, 'Default: ' + (hb ? 2 : 3) + ' new lessons'], [1, '1 new lesson'], [2, '2 new lessons'], [3, '3 new lessons'], [4, '4 new lessons']].map(function (x) { return '<option value="' + (x[0] === null ? '' : x[0]) + '"' + ((o.tokenEvery || null) === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' +
+        '<div class="muted">Most tokens per day</div><select id="ocap" class="textin" style="max-width:240px">' +
+        [[null, 'Default: ' + (hb ? '2' : 'no limit')], [1, '1'], [2, '2'], [3, '3'], [0, 'no limit']].map(function (x) { var cur = o.tokenCap === undefined ? null : o.tokenCap; return '<option value="' + (x[0] === null ? '' : x[0]) + '"' + (cur === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' +
+        '<div class="muted">Now: ' + p.arcadeTokens + ' token' + (p.arcadeTokens === 1 ? '' : 's') + '</div></div>' +
+      '<div><div class="label">Shells (rewards)</div><div class="row" style="gap:6px"><input id="shn" type="number" class="textin" style="width:90px" value="5"><button class="btn small" id="shadd">+ Give</button><button class="btn small plain" id="shsub">− Take away</button></div><div class="muted">Now: ' + p.shells + ' shells</div></div>' +
+      '</div>' +
+      (log.length ? '<details style="margin-top:8px"><summary><b>Parent changes</b> (' + (p.adminLog || []).length + ')</summary><table class="grid"><tr><th>When</th><th>Change</th></tr>' + log.map(function (l) { return '<tr><td>' + l.when + '</td><td>' + U.esc(l.text) + '</td></tr>'; }).join('') + '</table></details>' : '') +
+      '</div>';
+  }
+  function bindAdmin(body, p) {
+    U.$('#setstart', body).onclick = function () {
+      var steps = courseSteps(p), i = +U.$('#startat', body).value, pos = wherePos(p);
+      if (i === pos) { U.toast('That is already the next lesson.'); return; }
+      var t = steps[i], msg = i > pos ? 'Move ' + U.esc(p.name) + ' <b>forward</b> to ' + (t ? U.esc(stepLabel(t)) : 'the end of the course') + '? The ' + (i - pos) + ' lesson' + (i - pos > 1 ? 's' : '') + ' in between will be marked skipped.' :
+        'Move ' + U.esc(p.name) + ' <b>back</b> to ' + U.esc(stepLabel(t)) + '? That lesson and the ' + (pos - i - 1) + ' after it open again to be replayed. Scores stay in the history.';
+      U.confirmBox(msg + ' You can undo this.', 'Move here', function () { moveTo(p, i); U.toast('Done. The next lesson is set.'); App.go('parent'); });
+    };
+    var u = U.$('#undo', body);
+    if (u) u.onclick = function () {
+      U.confirmBox('Undo the last change (' + U.esc(p.undo.label) + ')?', 'Undo', function () {
+        var dt = JSON.parse(p.undo.data); p.progress = dt.progress; p.egg = dt.egg; p.lastIsland = dt.lastIsland; if (dt.shells !== undefined) p.shells = dt.shells;
+        logAdmin(p, 'Undid: ' + p.undo.label); p.undo = null; Store.save(); App.go('parent');
+      });
+    };
+    U.$$('[name=order]', body).forEach(function (r) { r.onchange = function () { p.freePlay = this.value === 'free'; logAdmin(p, 'Lesson order: ' + (p.freePlay ? 'free choice' : 'in order')); Store.save(); U.toast(p.freePlay ? 'Every built lesson is open.' : 'Lessons open in order again.'); }; });
+    [['ogoal', 'sessionGoal'], ['omax', 'maxMinutes'], ['olim', 'dailyLimit'], ['otok', 'tokenEvery'], ['ocap', 'tokenCap']].forEach(function (a) {
+      var el = U.$('#' + a[0], body); if (!el) return;
+      el.onchange = function () { p.over = p.over || {}; p.over[a[1]] = this.value === '' ? null : +this.value; logAdmin(p, 'Limit changed: ' + a[1] + ' = ' + (this.value === '' ? 'same as Settings' : this.value)); Store.save(); U.toast('Saved for ' + p.name + '.'); };
+    });
+    function shells(sign) { var n = Math.abs(Math.round(+U.$('#shn', body).value || 0)); if (!n) return; snapshot(p, (sign > 0 ? 'gave ' : 'took away ') + n + ' shells'); p.shells = Math.max(0, p.shells + sign * n); logAdmin(p, (sign > 0 ? 'Gave ' : 'Took away ') + n + ' shells'); Store.save(); App.go('parent'); }
+    U.$('#shadd', body).onclick = function () { shells(1); };
+    U.$('#shsub', body).onclick = function () { shells(-1); };
+  }
+
   function readinessReport(p) {
     var isl = CONTENT.islands.H0, st = Store.islandState(p, 'H0'), r = st.readiness || {}, ready = 0, started = 0;
     var rows = isl.quests.filter(function (q) { return q.kind === 'teach'; }).map(function (q) {

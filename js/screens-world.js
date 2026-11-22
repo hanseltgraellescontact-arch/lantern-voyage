@@ -16,22 +16,31 @@ var World = (function () {
       '<div class="pill">' + Art.captain(p.captain, 34).replace('<svg', '<svg style="margin:-6px 0"') + U.esc(p.name) + '</div>' +
       '<div class="pill">' + Art.icon('shellcoin', 26) + '<span data-shells>' + p.shells + '</span></div>' +
       '<div class="spacer"></div>' + (opts.extra || '') +
-      '<button class="btn small blue" data-arcade="1" ' + (p.arcadeTokens > 0 ? '' : 'disabled title="Earn a token every three quests"') + '>🕹 Arcade Cove (' + p.arcadeTokens + ')</button>' +
+      '<button class="btn small blue arcadebtn' + (p.arcadeTokens > 0 ? ' pulse' : ' notok') + '" data-arcade="1">🕹 Arcade Cove (' + p.arcadeTokens + ')' +
+        (p.arcadeTokens > 0 || p.preview ? '' : '<span class="tokhint">' + Store.lessonsToToken(p) + ' quest' + (Store.lessonsToToken(p) > 1 ? 's' : '') + ' to a token</span>') + '</button>' +
       '<button class="btn small plain" data-ship="1">⚓ Shipyard</button><button class="btn small plain" data-log="1">📖 Logbook</button>' +
       '</div>';
   }
+  /* Arcade door: open it with a token; without one, say how many lessons are left */
+  function tokenGate(p, word) {
+    if (p.arcadeTokens > 0 || p.preview) { Audio2.sfx('whoosh'); App.go('arcade'); return; }
+    var n = Store.lessonsToToken(p), w = n + ' more ' + word + (n > 1 ? 's' : '');
+    U.toast('🕹 ' + w + ' until your next Arcade token!'); Audio2.sfx('gentle');
+    Audio2.speak((n === 1 ? 'Just one more ' + word : w) + ', and you will earn an Arcade token!', { who: 'parrot' });
+  }
+  window.__tokenGate = tokenGate;
   function bindHud(root, back) {
     if (App.isHarbor() && window.Harbor) return Harbor.bindHud(root, back);
     var b;
     if ((b = U.$('[data-back]', root))) b.onclick = back;
     if ((b = U.$('[data-home]', root))) b.onclick = function () { App.go('title'); };
-    U.$('[data-arcade]', root).onclick = function () { App.go('arcade'); };
+    U.$('[data-arcade]', root).onclick = function () { tokenGate(Store.active(), 'quest'); };
     U.$('[data-ship]', root).onclick = function () { App.go('shipyard'); };
     U.$('[data-log]', root).onclick = function () { App.go('logbook'); };
   }
 
   function questUnlocked(p, isl, q) {
-    if (p.preview) return true;
+    if (p.preview || p.freePlay) return true;
     if (q.num === 1) return true;
     var prev = isl.quests[q.num - 2];
     return Store.questState(p, isl.id, prev.id).done;
@@ -66,7 +75,7 @@ var World = (function () {
     svg += '<text x="600" y="60" text-anchor="middle" font-size="40" font-weight="800" fill="#fff" stroke="#0b4a73" stroke-width="6" paint-order="stroke">' + sea.name + '</text>';
     function sailable(idx) { // an island opens once the one before it is lit (a parent preview opens everything)
       var i = sea.islands[idx]; if (!CONTENT.islands[i.id]) return false;
-      if (idx === 0 || p.preview) return true;
+      if (idx === 0 || p.preview || p.freePlay) return true;
       var prev = p.progress[sea.islands[idx - 1].id]; return !!(prev && prev.lit) || !!(p.progress[i.id] && p.progress[i.id].pretestDone);
     }
     sea.islands.forEach(function (i, idx) {
@@ -116,8 +125,8 @@ var World = (function () {
     var st = Store.islandState(p, isl.id);
     if (idx === 0) return { done: !!st.pretestDone, open: true, current: !st.pretestDone && !p.preview };
     var q = isl.quests[idx - 1], qs = Store.questState(p, isl.id, q.id), nq = nextQuest(p, isl);
-    var gate = st.pretestDone || p.preview;
-    return { q: q, qs: qs, done: qs.done, open: p.preview || (gate && (qs.done || nq === q)), current: gate && nq === q };
+    var gate = st.pretestDone || p.preview || p.freePlay;
+    return { q: q, qs: qs, done: qs.done, open: p.preview || p.freePlay || (gate && (qs.done || nq === q)), current: gate && nq === q };
   }
   function levelMap(p, isl) {
     var st = Store.islandState(p, isl.id), O = '#2b2a3a';
@@ -175,8 +184,9 @@ var World = (function () {
       Audio2.speak('Time to rest, Captain! Great work today. The keepers will be ready for you tomorrow.', { who: 'parrot' });
       return false;
     }
-    if (s.dailyLimit > 0 && today.quests >= s.dailyLimit) {
-      U.modal('<div class="center">' + App.buddyArt(120, 'happy') + '<h2>Great sailing today!</h2><p style="font-size:1.15rem">You finished ' + s.dailyLimit + ' quests today. See you tomorrow!</p><button class="btn" data-x="1">OK</button></div>',
+    var lim = Store.setting(p, 'dailyLimit');
+    if (lim > 0 && today.quests >= lim) {
+      U.modal('<div class="center">' + App.buddyArt(120, 'happy') + '<h2>Great sailing today!</h2><p style="font-size:1.15rem">You finished ' + lim + ' quests today. See you tomorrow!</p><button class="btn" data-x="1">OK</button></div>',
         function (o, api) { o.querySelector('[data-x]').onclick = api.close; });
       return false;
     }
@@ -389,7 +399,7 @@ var World = (function () {
   /* ------------ logbook ------------ */
   App.register('logbook', function (root) {
     var p = Store.active();
-    var html = '<div class="screen paper">' + hud(p, { back: true }) + '<div class="paperbox"><h1>📖 ' + U.esc(p.name) + '\'s Logbook</h1>';
+    var html = '<div class="screen paper">' + hud(p, { back: true }) + '<div class="paperbox"><h1>📖 ' + U.esc(p.name) + '\'s Logbook</h1>' + (window.Collect ? Collect.pageHtml(p) : '');
     Object.keys(CONTENT.islands).filter(function (id) { return (CONTENT.islands[id].course || 'voyage') === (p.course || 'voyage'); }).forEach(function (id) {
       var isl = CONTENT.islands[id], st = Store.islandState(p, id);
       html += '<div class="card" style="margin-bottom:14px"><h2>' + isl.name + (st.lit ? ' 🏮' : '') + '</h2>' +

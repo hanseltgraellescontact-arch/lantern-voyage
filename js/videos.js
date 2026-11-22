@@ -8,7 +8,7 @@
      { beat: [words], kind }       a counting chant: one word per beat, one picture per beat */
 var Video = (function () {
   var NUMW = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
-  var BEAT = 0.75, LINE = 3.0; // the song track is 80 beats per minute
+  var BEAT = 0.75, LINE = 6.0; // the song track is 80 beats per minute: a sung line every 8 beats
   function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 
   /* Render a player into `host`. keys: list of video ids. onDone(): called when the child presses the finish button. */
@@ -77,7 +77,7 @@ var Video = (function () {
         return words.reduce(function (acc, w, i) {
           return acc.then(function () {
             if (my !== token) return;
-            return wait(Math.max(0, t0 + (i + 4) * BEAT * 1000 - Date.now())).then(function () { // 4-beat count-in
+            return wait(Math.max(0, t0 + (i * 2 + 4) * BEAT * 1000 - Date.now())).then(function () { // 4-beat count-in
               if (my !== token) return;
               its[i].classList.remove('vhide'); its[i].classList.add('vin');
               U.$('#vnum', scr).textContent = sc.labels ? sc.labels[i] : (i + (sc.from || 1));

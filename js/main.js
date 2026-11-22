@@ -56,18 +56,20 @@ var App = (function () {
       var p = Store.active();
       if (!p || p.preview || current === 'title' || current === 'parent') return;
       if (document.visibilityState !== 'visible' || Date.now() - lastInput > 120000) return;
-      Store.addTime(p, 5);
+      if (current === 'arcade' || current === 'game' || current === 'maze') { var d = U.today(); p.arcadeTime = p.arcadeTime || {}; p.arcadeTime[d] = (p.arcadeTime[d] || 0) + 5; } // treat time, not school time
+      else Store.addTime(p, 5);
       if (++tick % 6 === 0) Store.save();
       clock();
     }, 5000);
   }
   /* Today's practice time, in the top corner for the parent to see. It counts active play only and starts over each day. */
+  window.__sessClock = function () { try { clock(); } catch (e) {} };
   function clock() {
     var el = document.getElementById('sessclock'), p = Store.active();
     var show = p && !p.preview && current && current !== 'title' && current !== 'parent' && current !== 'builder';
     if (!show) { if (el) el.style.display = 'none'; return; }
     // sit inside the screen's top bar when it has one, so the clock never covers a button
-    var bar = document.querySelector('#app .topbar') || document.querySelector('.topbar');
+    var bar = document.querySelector('#app .topbar') || document.querySelector('.topbar') || document.querySelector('.qhead');
     var home = bar || document.body;
     if (!el || el.parentNode !== home) {
       if (el && el.parentNode) el.parentNode.removeChild(el);

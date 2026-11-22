@@ -14,10 +14,16 @@ var Harbor = (function () {
       '<div class="pill">' + Art.sailor(p.captain, 30, rank(p)).replace('<svg', '<svg style="margin:-6px 0"') + U.esc(p.name) + ' · ' + U.esc(rankName(p)) + '</div>' +
       '<div class="pill">' + Art.icon('shellcoin', 26) + '<span data-shells>' + p.shells + '</span></div>' + egg +
       '<div class="spacer"></div>' + (opts.extra || '') +
-      '<button class="btn small plain" data-boat="1">🛶 My boat</button><button class="btn small plain" data-log="1">📖 Logbook</button></div>';
+      arcadeBtn(p) + '<button class="btn small plain" data-boat="1">🛶 My boat</button><button class="btn small plain" data-log="1">📖 Logbook</button></div>';
+  }
+  function arcadeBtn(p) {
+    var left = Math.max(1, Store.tokenEvery(p) - (p.passedSinceToken || 0));
+    return '<button class="btn small blue arcadebtn' + (p.arcadeTokens > 0 ? ' pulse' : ' notok') + '" data-arcade="1">🕹 Arcade <b>' + (p.preview ? '∞' : p.arcadeTokens) + '</b>' +
+      (p.arcadeTokens > 0 || p.preview ? '' : '<span class="tokhint">' + left + ' more lesson' + (left > 1 ? 's' : '') + '</span>') + '</button>';
   }
   function bindHud(root, back) {
     var b;
+    if ((b = U.$('[data-arcade]', root))) b.onclick = function () { window.__tokenGate(Store.active(), 'lesson'); };
     if ((b = U.$('[data-back]', root))) b.onclick = back;
     if ((b = U.$('[data-home]', root))) b.onclick = function () { App.go('title'); };
     U.$('[data-boat]', root).onclick = function () { App.go('boat'); };
@@ -29,7 +35,7 @@ var Harbor = (function () {
     return null;
   }
   function districtOpen(p, i) {
-    if (p.preview) return true;
+    if (p.preview || p.freePlay) return true;
     var ds = C().districts;
     return i === 0 || !!(p.progress[ds[i - 1].id] && p.progress[ds[i - 1].id].lit);
   }
@@ -106,11 +112,11 @@ var Harbor = (function () {
     var list = [], st = Store.islandState(p, isl.id);
     if (!isl.noPretest) list.push({ pre: true });
     isl.quests.forEach(function (q) { list.push({ q: q }); });
-    var gate = isl.noPretest || st.pretestDone || p.preview, nq = nextQuest(p, isl);
+    var gate = isl.noPretest || st.pretestDone || p.preview || p.freePlay, nq = nextQuest(p, isl);
     list.forEach(function (s) {
       if (s.pre) { s.done = !!st.pretestDone; s.open = true; s.current = !st.pretestDone && !p.preview; return; }
       s.qs = Store.questState(p, isl.id, s.q.id); s.done = s.qs.done;
-      s.open = p.preview || (gate && (s.done || nq === s.q)); s.current = gate && nq === s.q;
+      s.open = p.preview || p.freePlay || (gate && (s.done || nq === s.q)); s.current = gate && nq === s.q;
     });
     return list;
   }

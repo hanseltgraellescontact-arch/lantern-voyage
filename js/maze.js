@@ -46,7 +46,8 @@ var Maze = (function () {
   /* Every pearl is a right answer, so the child sees (and hears) many ways to make the same amount. */
   /* Addition facts: every pearl is a right answer for this play's target, so the child sees many ways to make it. */
   function makeRound() {
-    var T = U.pick([10, 11, 12, 13, 14, 15, 16, 18, 20]), pairs = [];
+    var p = Store.active(), Y = p && p.course === 'harbor';
+    var T = Y ? U.pick([4, 5, 6]) : U.pick([10, 11, 12, 13, 14, 15, 16, 18, 20]), pairs = []; // 1st grade: adding to 6, like Fish Market
     for (var a = Math.max(0, T - 10); a <= Math.min(10, T); a++) pairs.push([a, T - a]);
     pairs = U.shuffle(pairs).slice(0, 8);
     var NW = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen', 'twenty'];
@@ -57,7 +58,7 @@ var Maze = (function () {
   App.register('maze', function (root, args) {
     var p = Store.active();
     if (!args.paid && !p.preview) {
-      if (p.arcadeTokens <= 0) { U.toast('Earn a token by finishing three quests!'); App.go('map'); return; }
+      if (p.arcadeTokens <= 0) { U.toast('Finish more lessons to earn a token!'); App.go('map'); return; }
       p.arcadeTokens--; Store.save();
     }
     var round = makeRound();

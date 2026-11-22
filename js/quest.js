@@ -29,9 +29,10 @@ var Quest = (function () {
     if (App.isHarbor() && q.play) {
       if (q.kind === 'review') steps = ['play', 'challenge', 'verse', 'wrap'];
       else steps = steps.filter(function (x) { return x !== 'warmup'; }).map(function (x) { return x === 'practice' ? 'play' : x; });
+      if ((q.kind === 'teach' || q.kind === 'lesson') && !args.early && (q.review || []).length) steps = ['warmup'].concat(steps);
     }
     // Lantern Harbor: every quest starts with a short how-to video, before any check or problems
-    if (App.isHarbor() && window.Video && !args.early) steps = ['watch'].concat(steps);
+    if (App.isHarbor() && window.Video && !args.early) { if (steps[0] === 'warmup') steps.splice(1, 0, 'watch'); else steps = ['watch'].concat(steps); }
     STEP_NAMES.play = 'Let\'s do it!';
     STEP_NAMES.watch = 'Watch & learn';
     Q = { root: root, p: p, isl: isl, q: q, steps: steps, i: 0, level: 2, reteach: false, early: !!args.early, seen: {}, fast: 0, explained: false };
@@ -49,6 +50,12 @@ var Quest = (function () {
     ({ play: play, watch: watch, warmup: warmup, lesson: lesson, practice: practice, challenge: challenge, explain: explain, verse: verse, wrap: wrap, preIntro: preIntro, preWrap: preWrap })[s]();
   }
   function next() { Q.i++; run(); }
+  /* the lesson part of a quest (video, warm-up, teaching pages) can always be left early for the practice */
+  function skipTarget() {
+    var s = Q.steps[Q.i]; if (['watch', 'warmup', 'lesson'].indexOf(s) < 0 || Q.q.kind === 'pretest' || Q.q.kind === 'readiness') return -1;
+    for (var j = Q.i + 1; j < Q.steps.length; j++) if (['practice', 'play', 'challenge'].indexOf(Q.steps[j]) >= 0) return j;
+    return -1;
+  }
 
   /* One place that defines how each kind of section treats a wrong answer (shown to the child as a label). */
   var RULES = {
@@ -61,9 +68,16 @@ var Quest = (function () {
     Q.root.innerHTML = '<div class="screen titlescreen" style="padding-top:12px">' + (App.isHarbor() ? Art.harborScene() : Art.titleScene()) +
       '<div class="qhead noprint"><button class="iconbtn" data-quit="1" aria-label="Leave quest">✕</button>' +
       '<div class="pill">' + U.esc(Q.isl.name) + (Q.q.num ? ' · Quest ' + Q.q.num : '') + ': ' + U.esc(Q.q.title) + '</div><div class="spacer"></div>' +
-      '<div class="pill">' + STEP_NAMES[Q.steps[Q.i]] + '</div><div class="steps">' + stepsBar + '</div></div>' +
+      '<div class="pill">' + STEP_NAMES[Q.steps[Q.i]] + '</div><div class="steps">' + stepsBar + '</div>' + (skipTarget() >= 0 ? '<button class="btn small skipbtn" data-skipto="1">⏭ Skip to practice</button>' : '') + '</div>' +
       '<div class="stage"><div class="speaker">' + speakerHtml + '<div class="bubble" id="bubble">' + (speakerText || '') + '</div></div>' +
       '<div class="board" id="board">' + boardHtml + '</div></div></div>';
+    if (window.__sessClock) window.__sessClock(); // keep the practice clock inside the header
+    var sk = U.$('[data-skipto]', Q.root);
+    if (sk) sk.onclick = function () { // leave the lesson early and go straight to the practice
+      var t = skipTarget(); if (t < 0) return;
+      if (Q.vid && Q.vid.stop) Q.vid.stop(); Q.vid = null; Audio2.stop(); Audio2.holdMusic(false, 'song');
+      Q.i = t; run();
+    };
     U.$('[data-quit]', Q.root).onclick = function () {
       U.confirmBox('Leave this quest? Your progress in this quest will not be saved.', 'Leave', function () { App.go('island', { id: Q.isl.id }); });
     };
@@ -231,6 +245,25 @@ var Quest = (function () {
 
   /* ---------------- solving one problem (all parts) ----------------
      mode: { practice, help, video, why, header } ; done(ok, err) */
+  /* "Show me why" (like ST Math's feedback): a number line with the child's answer in red. After the last try it also shows
+     the right answer in green, and for adding and taking away the hops that get there. Only for whole-number answers up to 20 away. */
+  var ADDK = /^(add|plus|turnAround|addTo6|addStory|addVertical|addSentence|count|sum)/i, SUBK = /^(sub|take|minus)/i;
+  function whyPic(prob, val, reveal) {
+    var ans = Number(prob.answer), v = Number(val);
+    if (!isFinite(ans) || !isFinite(v) || ans !== Math.round(ans) || v !== Math.round(v) || ans < 0 || v < 0 || ans === v) return '';
+    var d = prob.data || {}, start = null, sk = prob.skill || '';
+    if (d.a !== undefined && d.b !== undefined && isFinite(d.a) && isFinite(d.b)) {
+      if (ADDK.test(sk) && d.a + d.b === ans) start = Math.max(d.a, d.b);
+      else if (SUBK.test(sk) && d.a - d.b === ans) start = d.a;
+    }
+    var lo = Math.min(ans, v, start === null ? ans : start), hi = Math.max(ans, v, start === null ? ans : start);
+    if (hi - lo > 20) return '';
+    lo = Math.max(0, lo - 1); hi = hi + 1; if (hi - lo < 6) hi = lo + 6;
+    var o = { wrong: v, width: Math.min(560, 90 + (hi - lo) * 40) };
+    if (reveal) { o.right = ans; if (start !== null) o.hops = [start, ans]; }
+    else if (start !== null) o.mark = start;
+    return '<div class="whypic">' + Models.numberLine(lo, hi, o) + '<div class="muted">' + (reveal ? '🔴 your answer · 🟢 the right answer' : '🔴 your answer' + (start !== null ? ' · 🟡 start here' : '')) + '</div></div>';
+  }
   function solve(board, prob, mode, done) {
     window.__prob = prob; // used by the automated tests
     // "How do you know?" only on about every 3rd or 4th multiple-choice problem
@@ -239,7 +272,7 @@ var Quest = (function () {
       Q.sinceWhy = (Q.sinceWhy || 0) + 1; Q.whyGap = Q.whyGap || U.rand(3, 4);
       if (Q.sinceWhy >= Q.whyGap) { whyQ = Help.why(prob); if (whyQ) { Q.sinceWhy = 0; Q.whyGap = U.rand(3, 4); } }
     }
-    var firstTry = true, lastErr = null, readChoices = null;
+    var firstTry = true, lastErr = null, lastVal = null, readChoices = null;
     function finish(ok, err) { done(ok && firstTry, err || lastErr); }
 
     var KEYID = prob.key || prob.skill, KEY = App.isHarbor() && window.G1 && G1.KEYS[KEYID];
@@ -279,6 +312,7 @@ var Quest = (function () {
       // challenge mode: one try, then show the right idea; offer a walkthrough (does not change the score)
       if (err && !Q.p.preview) Store.addError(Q.p, err);
       var fb = U.$('#fb', board); fb.className = 'feedback gentle'; fb.innerHTML = '💛 ' + (note ? U.esc(note) + ' ' : '') + U.esc(prob.explain);
+      if (lastVal !== null && lastVal !== undefined) fb.insertAdjacentHTML('beforeend', whyPic(prob, lastVal, true));
       Audio2.speak(note ? [note, prob.explain] : prob.explain);
       U.$('#nextArea', board).innerHTML = (mode.walkAfter ? '<button class="btn small plain" id="walk2">👣 Show me step by step</button> ' : '') + '<button class="btn" id="nx">Next →</button>';
       var w2 = U.$('#walk2', board);
@@ -323,7 +357,7 @@ var Quest = (function () {
       board.innerHTML = html;
       var firstKey = KEY && !lead && !(Q.keyRead = Q.keyRead || {})[KEYID];
       if (firstKey) Q.keyRead[KEYID] = 1;
-      var spoken = !lead ? Audio2.speak(firstKey ? [prob.say, 'Here is a key to help you.', KEY.say] : prob.say) : Audio2.speak(lead);
+      var spoken = !lead ? Audio2.speak(prob.say) : Audio2.speak(lead); // keys and hints are read only when the child taps them
       // Lantern Harbor: for children who can't read yet, the narrator also reads each answer, lighting up its button
       // (not for "find the word / find the shape" problems, where hearing the answer would give it away)
       if (App.isHarbor() && prob.type === 'choice' && prob.readOut && !lead) spoken = spoken.then(function readAll() {
@@ -370,15 +404,18 @@ var Quest = (function () {
           return;
         }
         if (el) el.classList.add('wrong');
-        Audio2.sfx('gentle'); lastErr = err;
+        Audio2.sfx('gentle'); lastErr = err; if (el && el.hasAttribute('data-c')) lastVal = (prob.choices[+el.getAttribute('data-c')] || {}).value;
         if (mode.practice) {
           if (firstTry && err && !Q.p.preview) Store.addError(Q.p, err);
           firstTry = false; wrongs++;
           if (el) el.disabled = true;
           if (wrongs >= 2) {
-            fb.className = 'feedback gentle'; fb.textContent = 'Let\'s work through it together, step by step.';
-            walkthrough(prob, function (r) { if (r === 'solved') { finished = true; lockAll(); markCorrect(); afterMain(); } });
+            // offer the step-by-step help; it starts only when the child taps it
+            fb.className = 'feedback gentle'; fb.textContent = 'Tap 👣 to work through it together, step by step.';
+            var wb = U.$('#walk', board); if (wb) wb.classList.add('pulse');
           } else { fb.className = 'feedback gentle'; fb.textContent = 'Not quite. Try again, or tap 💡 for a hint.'; }
+          var wp = el && el.hasAttribute('data-c') ? whyPic(prob, (prob.choices[+el.getAttribute('data-c')] || {}).value, false) : '';
+          if (wp) fb.insertAdjacentHTML('beforeend', wp);
         } else {
           finished = true; lockAll(); markCorrect(); wrongFinal(err);
         }
@@ -434,8 +471,10 @@ var Quest = (function () {
         var val = '';
         var pad = bindNumpad(board, function (v) { val = v; U.$('#ab', board).textContent = v || ' '; U.$('#ab', board).style.borderColor = ''; }, function () {
           if (val === '' || finished) return;
-          var ok = +val === prob.answer;
+          var ok = +val === prob.answer, typed = +val;
+          if (!ok) lastVal = typed;
           result(ok, prob.skill, null);
+          if (!ok) { var fbn = U.$('#fb', board); if (fbn && mode.practice && !finished && !fbn.querySelector('.whypic')) fbn.insertAdjacentHTML('beforeend', whyPic(prob, typed, false)); }
           if (!ok && mode.practice && !finished) { pad.reset(); U.$('#ab', board).style.borderColor = '#e08a2e'; }
         }, String(prob.answer).length + 1);
       } else if (prob.type === 'shade') {
@@ -547,17 +586,30 @@ var Quest = (function () {
   }
 
   /* ---------------- 1. Lantern warm-up (math facts) ---------------- */
+  /* Beat your best (like Zearn's fluency): the warm-up time is only shown at the end, and only to celebrate.
+     A record needs every answer right; otherwise the child just sees the lantern glow and their best so far. */
+  function bestLine(kind, glow, total, secs) {
+    var p = Q.p; p.bests = p.bests || {};
+    var key = (App.isHarbor() ? 'h' : 'v') + ':' + kind + ':' + total, best = p.bests[key];
+    if (p.preview || glow < total) return { html: best ? '<p class="bestline">🏅 Your best: all ' + total + ' right in ' + best + ' seconds</p>' : '', say: '' };
+    if (!best || secs < best) {
+      p.bests[key] = secs; Store.save();
+      return { html: '<p class="bestline record">⭐ New record! All ' + total + ' right in ' + secs + ' seconds' + (best ? ' (your old best was ' + best + ')' : '') + '!</p>', say: best ? 'A new record! You beat your best time!' : 'All right! That is your first record. Try to beat it next time!', rec: true };
+    }
+    return { html: '<p class="bestline">All ' + total + ' right in ' + secs + ' seconds. 🏅 Your best: ' + best + ' seconds</p>', say: 'All right! Your best time is ' + best + ' seconds.' };
+  }
   function warmup() {
-    if (!Q.isl.factSets) { quickWarm(); return; }
-    var facts = Facts.choose(Q.p, Q.isl.factSets, SZ().warm), k = 0, glow = 0;
+    if (!Q.isl.factSets || App.isHarbor()) { quickWarm(); return; }
+    var facts = Facts.choose(Q.p, Q.isl.factSets, SZ().warm), k = 0, glow = 0, wt0 = Date.now();
     function show() {
       if (k >= facts.length) {
-        Audio2.sfx('star');
+        var bl = bestLine('facts', glow, facts.length, Math.round((Date.now() - wt0) / 1000));
+        Audio2.sfx(bl.rec ? 'fanfare' : 'star');
         var b = frame(parrot('happy'), 'Your lantern is glowing!', '<div class="center grow"><h2>Lantern warm-up complete!</h2>' +
           '<div class="lantern-meter" style="max-width:420px"><div style="width:' + Math.round(glow / facts.length * 100) + '%"></div></div>' +
-          '<p style="font-size:1.2rem">' + glow + ' of ' + facts.length + ' facts right.</p><button class="btn big" id="go">On to the island!</button></div>');
+          '<p style="font-size:1.2rem">' + glow + ' of ' + facts.length + ' facts right.</p>' + bl.html + '<button class="btn big" id="go">On to the island!</button></div>');
         U.$('#go', b).onclick = next;
-        Audio2.speak('Your lantern is glowing! ' + glow + ' of ' + facts.length + ' right.', { who: 'parrot' });
+        Audio2.speak(['Your lantern is glowing! ' + glow + ' of ' + facts.length + ' right.'].concat(bl.say ? [bl.say] : []), { who: 'parrot' });
         return;
       }
       var f = facts[k], t0 = Date.now(), val = '';
@@ -586,15 +638,18 @@ var Quest = (function () {
 
   /* Warm-up for courses without math-fact drills yet (Lantern Harbor before addition facts): a few quick review problems. */
   function quickWarm() {
-    var keys = U.shuffle(Q.isl.warmup.slice()).slice(0, SZ().warm), k = 0, glow = 0;
+    var src = Q.isl.warmup && Q.isl.warmup.length ? Q.isl.warmup : (Q.q.review || []).concat(Q.q.today || []);
+    var keys = U.shuffle(src.slice()).slice(0, App.isHarbor() ? 3 : SZ().warm), k = 0, glow = 0, wt0 = Date.now();
+    if (!keys.length) { next(); return; }
     function show() {
       if (k >= keys.length) {
-        Audio2.sfx('star');
+        var bl = bestLine('quick', glow, keys.length, Math.round((Date.now() - wt0) / 1000));
+        Audio2.sfx(bl.rec ? 'fanfare' : 'star');
         var b0 = frame(parrot('happy'), 'Your lantern is glowing!', '<div class="center grow"><h2>Lantern warm-up complete!</h2>' +
           '<div class="lantern-meter" style="max-width:420px"><div style="width:' + Math.round(glow / keys.length * 100) + '%"></div></div>' +
-          '<p style="font-size:1.2rem">' + glow + ' of ' + keys.length + ' right.</p><button class="btn big" id="go">Let\'s go!</button></div>');
+          '<p style="font-size:1.2rem">' + glow + ' of ' + keys.length + ' right.</p>' + bl.html + '<button class="btn big" id="go">Let\'s go!</button></div>');
         U.$('#go', b0).onclick = next;
-        Audio2.speak('Your lantern is glowing! ' + glow + ' of ' + keys.length + ' right.', { who: 'parrot' });
+        Audio2.speak(['Your lantern is glowing! ' + glow + ' of ' + keys.length + ' right.'].concat(bl.say ? [bl.say] : []), { who: 'parrot' });
         return;
       }
       var b = frame(parrot(), 'Light the lantern! Each right answer adds glow.', '');
@@ -619,12 +674,13 @@ var Quest = (function () {
     var keys = questVideos();
     if (!keys.length) { next(); return; }
     var b = frame(parrot('happy'), 'Watch and learn first!', '<div id="vhost"></div>');
-    Video.player(U.$('#vhost', b), keys, { onDone: next, endSay: Q.q.kind === 'pretest' || Q.q.kind === 'readiness' ? 'Great watching! Now let\'s see what you know.' : 'Great watching! Now let\'s try it together.' });
+    Q.vid = Video.player(U.$('#vhost', b), keys, { onDone: next, endSay: Q.q.kind === 'pretest' || Q.q.kind === 'readiness' ? 'Great watching! Now let\'s see what you know.' : 'Great watching! Now let\'s try it together.' });
   }
 
   /* ---------------- Hands-on activities (Lantern Harbor) ---------------- */
   function play() {
     var list = Q.q.play, k = 0;
+    if (list && list.length > 1 && Store.questState(Q.p, Q.isl.id, Q.q.id).done) list = list.slice(0, 1); // a lesson he already passed: one activity, then on
     Audio2.holdMusic(true, 'activity'); // quiet while he works with his hands
     function show() {
       if (k >= list.length) { Audio2.holdMusic(false, 'activity'); next(); return; }
@@ -659,16 +715,37 @@ var Quest = (function () {
   }
 
   /* ---------------- 3. Practice (hints, walkthroughs, ends with Spot Pip's mistake) ---------------- */
+  /* Practice adjusts to the child (like DreamBox): a quick run of right first tries finishes practice early; a miss brings
+     an easier problem of the same kind before moving on (at most 2 extra). A lesson already passed gets a shorter practice. */
   function practice() {
     var keys = Q.q.practice.concat([U.pick(Q.q.today.filter(function (t) { return ['shadeTo', 'shadeSet', 'makeSet'].indexOf(t) < 0; }))]), k = 0;
+    var replay = Store.questState(Q.p, Q.isl.id, Q.q.id).done;
+    if (replay && keys.length > 2) keys = [keys[0], keys[keys.length - 1]];
+    var level = 1, streak = 0, extras = 0, easedAt = {};
     function show() {
       if (k >= keys.length) { next(); return; }
       var isPip = k === keys.length - 1 && usePip();
-      var b = frame(parrot(), isPip ? 'Uh oh, I tried one by myself. Can you check my work?' : 'Let\'s try one together. Tap 📘 or 💡 if you want help!', '');
-      var prob = gen(keys[k], k === 0 ? 1 : 2);
+      var eased = !!easedAt[k];
+      var b = frame(parrot(), isPip ? 'Uh oh, I tried one by myself. Can you check my work?' : eased ? 'Let\'s try an easier one first.' : 'Let\'s try one together. Tap 📘 or 💡 if you want help!', '');
+      var prob = gen(keys[k], isPip ? 2 : level), t0 = Date.now();
       if (isPip) pipify(prob);
       solve(b, prob, { practice: true, help: true, video: true, why: true,
-        header: '<div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="muted">Practice ' + (k + 1) + ' of ' + keys.length + (isPip ? ' · 🦜 Spot ' + U.esc(App.parrotName()) + '\'s mistake' : '') + '</span><span class="rulelabel">' + RULES.practice.label + '</span></div>' }, function () { k++; show(); });
+        header: '<div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="muted">Practice ' + (k + 1) + ' of ' + keys.length + (isPip ? ' · 🦜 Spot ' + U.esc(App.parrotName()) + '\'s mistake' : '') + '</span><span class="rulelabel">' + RULES.practice.label + '</span></div>' }, function (ok) {
+        var quick = Date.now() - t0 < 25000;
+        if (ok) { streak += quick ? 1 : 0; level = 2; }
+        else {
+          streak = 0; level = 1;
+          if (!isPip && extras < 2) { keys.splice(k + 1, 0, keys[k]); easedAt[k + 1] = 1; extras++; } // one more of the same kind, easier
+        }
+        k++;
+        // got it: three quick right first tries in a row, so skip the rest of practice (keep the "spot the mistake" fun one)
+        if (streak >= 3 && k < keys.length - 1) {
+          keys = keys.slice(0, k).concat(usePip() ? [keys[keys.length - 1]] : []);
+          U.toast('⭐ You\'ve got it! Skipping ahead.'); Audio2.speak('You have got it! Let\'s skip ahead.', { who: App.isHarbor() ? 'eli' : 'parrot' });
+          streak = 0;
+        }
+        show();
+      });
     }
     show();
   }
@@ -906,9 +983,9 @@ var Quest = (function () {
       p.shells += shells;
       if (firstPass && !p.preview) {
         p.passedSinceToken = (p.passedSinceToken || 0) + 1;
-        if (p.passedSinceToken >= 3) { p.arcadeTokens++; p.passedSinceToken = 0; tokenMsg = 'You earned an Arcade Cove token!'; }
+        if (p.passedSinceToken >= Store.tokenEvery(p)) { if (Store.giveToken(p)) { p.passedSinceToken = 0; tokenMsg = 'You earned an Arcade Cove token!'; } }
       }
-      if (Q.q.kind === 'review') { p.arcadeTokens++; tokenMsg = 'You earned an Arcade Cove token!'; }
+      if ((Q.q.kind === 'review' || Q.q.kind === 'boss') && firstPass && !p.preview && Store.giveToken(p)) tokenMsg = 'You earned an Arcade Cove token!';
       if (p.preview && Q.q.kind === 'review') p.arcadeTokens = Math.max(p.arcadeTokens, 1);
       if (early) Q.isl.quests.forEach(function (oq) {
         var os = Store.questState(p, Q.isl.id, oq.id);
@@ -925,6 +1002,8 @@ var Quest = (function () {
     var bossWin = pass && (Q.q.kind === 'boss' || Q.q.finale);
     if (bossWin) st.lit = true;
     var extra = Q.isl.onWrap ? Q.isl.onWrap(p, Q.q, pass, bossWin) || {} : {};
+    var newCreatures = window.Collect ? Collect.afterQuest(p, Q.seenSkills, bossWin ? Q.isl.id : null) : [];
+    var chest = pass && window.Collect && !early ? Collect.maybeChest(p) : null;
     Store.save();
     var w = W(), isLesson = Q.q.kind === 'lesson' || Q.q.kind === 'teach';
 
@@ -945,6 +1024,7 @@ var Quest = (function () {
         (tokenMsg ? '<div class="pill pop" style="font-size:1.1rem;color:#5b6fe0">🕹 ' + tokenMsg + '</div>' : '') + '</div>' +
         (mastered ? '<div class="mastered"><h3>Today you practiced</h3><ul>' + mastered + '</ul>' + (skillChips ? '<div class="skillchips">' + skillChips + '</div><p class="muted" style="margin:6px 0 0;font-size:.9rem">A skill is mastered after right answers on two different days.</p>' : '') + '</div>' : '') +
         (App.isHarbor() && weak.length ? '<p style="font-size:1.1rem">🔁 We\'ll practice again: ' + weak.map(function (k) { return U.esc(SN[k] || k); }).join(', ') + '</p>' : '') +
+        (newCreatures.length ? Collect.creatureHtml(newCreatures) : '') + (chest ? Collect.chestHtml(chest) : '') +
         (Q.q.worldview ? '<p class="worldview">✝ ' + U.esc(Q.q.worldview) + '</p>' : '') + (extra.html || '') + goalLine +
         '<div class="row" style="justify-content:center;margin-top:10px">' + (bossWin ? '<button class="btn big green" id="rest">' + w.bossBtn + '</button>' : '<button class="btn big green" id="isl">' + w.back + '</button>') + '</div></div>';
     } else {
@@ -957,10 +1037,11 @@ var Quest = (function () {
         (!early && isLesson ? '<button class="btn big" id="retry">Review & try again</button>' : !early ? '<button class="btn big" id="retry">Try again</button>' : '') + '</div></div>';
     }
     var b = frame(parrot(pass ? 'happy' : ''), msg, html);
+    if (chest) Collect.bindChest(b, chest, App.isHarbor() ? 'eli' : 'parrot');
     if (pass) { Audio2.sfx('hooray'); confetti(); }
     else Audio2.sfx('gentle');
     setTimeout(function () {
-      Audio2.speak(msg + ' ' + Q.right + ' of ' + Q.total + ' right.' + (tokenMsg ? ' ' + tokenMsg : '') +
+      Audio2.speak(msg + ' ' + Q.right + ' of ' + Q.total + ' right.' + (tokenMsg ? ' ' + tokenMsg : '') + (newCreatures.length ? ' A new friend joined your Tide Pool: ' + newCreatures.map(function (c) { return c.n; }).join(' and ') + '!' : '') + (chest ? ' And look, a surprise chest! Tap it to open it.' : '') +
         (pass && Q.q.mastered ? ' Today you learned to ' + Q.q.mastered[0].charAt(0).toLowerCase() + Q.q.mastered[0].slice(1) + '.' : '') +
         (pass && Q.q.worldview ? ' ' + Q.q.worldview : '') + (extra.say ? ' ' + extra.say : ''), { who: 'parrot' });
     }, pass ? 1600 : 200);

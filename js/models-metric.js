@@ -139,6 +139,8 @@
       var x = X(v), show = !o.only || o.only.indexOf(v) >= 0;
       s += '<path d="M' + x + ' ' + (y - 9) + ' V' + (y + 9) + '" stroke="' + O + '" stroke-width="2.5"/>';
       if (o.mark === v) s += '<circle cx="' + x + '" cy="' + (y + 28) + '" r="15" fill="#ffd23f" stroke="' + O + '" stroke-width="2"/>';
+      if (o.right === v) s += '<circle cx="' + x + '" cy="' + (y + 28) + '" r="16" fill="#9be3a8" stroke="#2f9e55" stroke-width="3"/>';
+      if (o.wrong === v) s += '<circle cx="' + x + '" cy="' + (y + 28) + '" r="16" fill="#ffd9d0" stroke="#e5533d" stroke-width="3"/>';
       if (o.blank === v) s += '<rect x="' + (x - 13) + '" y="' + (y + 14) + '" width="26" height="28" rx="5" fill="#fff" stroke="#e5533d" stroke-width="2.5"/><text x="' + x + '" y="' + (y + 35) + '" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="#e5533d">?</text>';
       else if (show) s += '<text x="' + x + '" y="' + (y + 35) + '" text-anchor="middle" font-size="' + fs + '" font-weight="800" fill="' + O + '">' + v + '</text>';
     }

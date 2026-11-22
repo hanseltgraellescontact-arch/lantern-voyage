@@ -4,12 +4,20 @@
     return Object.keys(p.progress).filter(function (k) { return p.progress[k].lit; }).length;
   }
 
+  /* On an iPad/iPhone browser tab (not the Home Screen app), saves can be lost or split up, so remind the parent once per visit */
+  function homeTip() {
+    var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    var standalone = window.navigator.standalone || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
+    if (!ios || standalone || !/^https?:/.test(location.protocol)) return '';
+    return '<div class="hometip">📌 <b>Parents:</b> to keep progress safe, open the game from its Home Screen icon every time. In Safari tap <b>Share</b> → <b>Add to Home Screen</b>. A Safari tab and the icon keep separate saves.</div>';
+  }
   App.register('title', function (root) {
     var kids = Store.children();
     var html = '<div class="screen titlescreen">' + Art.titleScene() +
       '<div class="title-logo">The Lantern Voyage</div>' +
       '<div class="subtitle">Relight the lighthouses of the Bright Isles</div>' +
       '<div class="row" style="align-items:flex-end;gap:0"><div class="bob">' + Art.ship({ sail: 'sunset', flag: 'wave' }, 260) + '</div>' + Art.parrot(110, 'happy', { body: 0, wing: 0, beak: 0, wear: 'captain' }) + '</div>' +
+      homeTip() +
       '<h2 style="color:#fff;text-shadow:0 2px 0 #0b4a73, 0 0 10px #0b4a73">Who is sailing today?</h2>' +
       '<div class="profiles">';
     kids.forEach(function (p) {

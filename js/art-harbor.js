@@ -260,6 +260,18 @@
     /* Profesora Sofía, Million Mesa: a bird counter with a notebook */
     sofia: { skin: '#b9805a', hair: '#3a2416', top: '#b48ef0', hat: 'bun', glasses: true, long: false, pants: '#5b4a8b',
       hold: '<rect x="160" y="212" width="34" height="42" rx="3" fill="#fff" stroke="' + O + '" stroke-width="3"/><path d="M166 224 h22 M166 232 h22 M166 240 h16" stroke="#9aa1ad" stroke-width="2"/>' },
+    /* Señora Elena, Carry Cove: the market keeper */
+    elena: { skin: '#c88a5a', hair: '#2a1b12', top: '#e5533d', hat: 'scarf', hatCol: '#ffb020', long: true, apron: '#fff6e0',
+      hold: '<path d="M158 222 h40 l-6 30 h-28z" fill="#d8ad75"' + O4 + '/><circle cx="170" cy="218" r="7" fill="#e5533d"' + O3 + '/><circle cx="184" cy="218" r="7" fill="#36b37e"' + O3 + '/>' },
+    /* Don Felipe, Chart Rock: the record keeper with a clipboard */
+    felipe: { skin: '#b9805a', hair: '#3a3a3a', top: '#36b37e', glasses: true, beard: '#3a3a3a', pants: '#22335e',
+      hold: '<rect x="160" y="208" width="36" height="46" rx="3" fill="#c98a3a" stroke="' + O + '" stroke-width="3"/><rect x="165" y="215" width="26" height="34" fill="#fff"/><rect x="168" y="236" width="5" height="10" fill="#3b8fd9"/><rect x="176" y="228" width="5" height="18" fill="#e5533d"/><rect x="184" y="232" width="5" height="14" fill="#ffb020"/>' },
+    /* Old Tom, Clock Tower Square: winds the big clock every morning */
+    tom: { skin: '#e8c4a0', hair: '#bdbdbd', top: '#8d5730', bald: true, glasses: true, beard: '#d0d0d0', brow: '#bdbdbd', pants: '#3a3a3a',
+      hold: '<circle cx="182" cy="226" r="17" fill="#ffe27a" stroke="' + O + '" stroke-width="3"/><path d="M182 226 v-10 M182 226 h7" stroke="' + O + '" stroke-width="2.5"/>' },
+    /* Granny Mae, the Pie Shop: bakes pies and cuts them into fair pieces */
+    mae: { skin: '#8a5a3c', hair: '#e8e8e8', top: '#b48ef0', hat: 'bun', glasses: true, apron: '#fff6e0',
+      hold: '<ellipse cx="184" cy="232" rx="24" ry="12" fill="#e0a85a"' + O4 + '/><path d="M184 232 l-20 -2 M184 232 l18 -6 M184 232 l2 10" stroke="#a8692a" stroke-width="2"/>' },
     /* Baker Hannah, Bakery Row: bakes bread for the harbor and gives some away */
     hannah: { skin: '#f3d2b3', hair: '#e0b04a', top: '#ff8fb1', hat: 'chef', long: true, apron: '#ffffff',
       hold: '<ellipse cx="184" cy="232" rx="24" ry="13" fill="#d99a4e"' + O4 + '/><path d="M170 228 l6 -4 M182 226 l6 -4 M194 228 l6 -4" stroke="#a8692a" stroke-width="3"/>' }

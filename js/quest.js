@@ -47,6 +47,7 @@ var Quest = (function () {
   function usePip() { return App.course().pip !== false; }
   function run() {
     var s = Q.steps[Q.i];
+    if (!s) return; // a stray extra tap after the last step
     ({ play: play, watch: watch, warmup: warmup, lesson: lesson, practice: practice, challenge: challenge, explain: explain, verse: verse, wrap: wrap, preIntro: preIntro, preWrap: preWrap })[s]();
   }
   function next() { Q.i++; run(); }
@@ -264,8 +265,10 @@ var Quest = (function () {
     else if (start !== null) o.mark = start;
     return '<div class="whypic">' + Models.numberLine(lo, hi, o) + '<div class="muted">' + (reveal ? '🔴 your answer · 🟢 the right answer' : '🔴 your answer' + (start !== null ? ' · 🟡 start here' : '')) + '</div></div>';
   }
-  function solve(board, prob, mode, done) {
+  function solve(board, prob, mode, done0) {
     window.__prob = prob; // used by the automated tests
+    var doneOnce = false; // a fast double-tap must not count an answer twice or skip a step
+    function done(a, b) { if (doneOnce) return; doneOnce = true; done0(a, b); }
     // "How do you know?" only on about every 3rd or 4th multiple-choice problem
     var whyQ = null;
     if (mode.why && useWhy() && prob.type === 'choice' && !prob.pip) {

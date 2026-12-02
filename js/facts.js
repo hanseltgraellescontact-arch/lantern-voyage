@@ -11,6 +11,7 @@ var Facts = (function () {
       var a, b;
       if (s === 'add') for (a = 0; a <= 9; a++) for (b = 0; b <= 9; b++) out.push({ key: a + '+' + b, q: a + ' + ' + b, ans: a + b, say: a + ' plus ' + b });
       if (s === 'sub') for (a = 0; a <= 9; a++) for (b = 0; b <= 9; b++) out.push({ key: (a + b) + '-' + b, q: (a + b) + ' − ' + b, ans: a, say: (a + b) + ' minus ' + b });
+      if (s === 'div') [1, 2, 3, 4, 5].forEach(function (d) { for (b = 0; b <= 10; b++) out.push({ key: (d * b) + '/' + d, q: (d * b) + ' ÷ ' + d, ans: b, say: (d * b) + ' divided by ' + d }); });
       if (s === 'mul') [0, 1, 2, 3, 4, 5, 10].forEach(function (f) { for (b = 0; b <= 10; b++) out.push({ key: f + 'x' + b, q: f + ' × ' + b, ans: f * b, say: f + ' times ' + b }); });
     });
     return out;
@@ -79,6 +80,12 @@ var Facts = (function () {
       if (f === 5) return 'Skip count by 5, ' + g + ' times.';
       if (f === 10) return 'Times 10: put a zero after ' + g + '.';
       return 'Skip count by ' + f + ', ' + g + ' times.';
+    }
+    if ((m = fact.key.match(/^(\d+)\/(\d+)$/))) {
+      var n = +m[1], d = +m[2];
+      if (n === 0) return 'Zero divided by any number is zero.';
+      if (d === 1) return 'Dividing by 1: each group gets them all. ' + n + ' ÷ 1 = ' + n + '.';
+      return 'Think multiplication: ' + d + ' × what = ' + n + '?';
     }
     return '';
   }

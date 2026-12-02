@@ -1,0 +1,455 @@
+/* Sung lesson songs and memory-verse songs (made with Google Lyria; verse words are the KJV, unchanged).
+   Lesson songs play inside the matching "Watch & learn" video; verse songs play from the memory-verse page. */
+var SONGS = {
+"count10": {
+"title": "Loading Day",
+"file": "audio/songs/song-count10.mp3",
+"dur": 81.2,
+"lines": [
+"Grandpa's boat has crates to load,",
+"let's count them one by one:",
+"One, two, three, four, five crates,",
+"six, seven, eight, nine, ten!",
+"Ten crates aboard, the loading's done,",
+"let's count them all again!",
+"Point to every crate you see,",
+"and say each number once:",
+"One, two, three, four, five crates,",
+"six, seven, eight, nine, ten!",
+"Ten crates aboard, the loading's done,",
+"let's count them all again!",
+"One, two, three, four, five, six, seven, eight, nine, ten!"
+]
+},
+"count20": {
+"title": "More Boats Came In",
+"file": "audio/songs/song-count20.mp3",
+"dur": 75.8,
+"lines": [
+"Ten crates are stacked upon the dock,",
+"then Grandpa waves, more boats are in!",
+"Eleven crates and twelve crates,",
+"thirteen crates and fourteen too,",
+"fifteen, sixteen, seventeen crates,",
+"eighteen, nineteen, twenty! Whew!",
+"After ten we don't stop counting,",
+"heave and ho, the crew keeps on:",
+"Eleven crates and twelve crates,",
+"thirteen crates and fourteen too,",
+"fifteen, sixteen, seventeen crates,",
+"eighteen, nineteen, twenty! Whew!",
+"Twenty crates! Hooray for the harbor crew!"
+]
+},
+"numbers": {
+"title": "Harbor Number Friends",
+"file": "audio/songs/song-numbers.mp3",
+"dur": 77.7,
+"lines": [
+"Zero is an empty net, no fish in it at all.",
+"One is one lighthouse, standing straight and tall.",
+"Two is a pair of boots, one for each foot.",
+"Three dots go from corner to corner.",
+"Zero, one, two, three, four, five,",
+"six, seven, eight, nine, ten!",
+"Every number has a name,",
+"let's sing them all again!",
+"Four dots make a little square, like windows on a door.",
+"Five has one dot in the middle, and four around the shore.",
+"Zero, one, two, three, four, five,",
+"six, seven, eight, nine, ten!",
+"Every number has a name,",
+"let's sing them all again!"
+]
+},
+"order": {
+"title": "Ready, Set, Sail",
+"file": "audio/songs/song-order.mp3",
+"dur": 72.5,
+"lines": [
+"The boat race starts, so hold on tight,",
+"we count back, nice and slow:",
+"Five, four, three, two, one, zero,",
+"sail away, sail away!",
+"Counting back, the numbers get smaller,",
+"one less every time:",
+"Five, four, three, two, one, zero,",
+"sail away, sail away!",
+"Five, four, three, two, one, zero, sail away!"
+]
+},
+"ordinal": {
+"title": "Ducks to the Pond",
+"file": "audio/songs/song-ordinal.mp3",
+"dur": 77.4,
+"lines": [
+"The ducks are walking to the pond,",
+"the flag is at the front.",
+"First duck, second duck, third duck,",
+"fourth duck, fifth duck in line!",
+"Start counting at the front,",
+"and every duck is fine!",
+"The first duck leads the way,",
+"the second is right behind,",
+"the third, the fourth, and last of all,",
+"the fifth duck at the end of the line!",
+"First duck, second duck, third duck,",
+"fourth duck, fifth duck in line!",
+"Start counting at the front,",
+"and every duck is fine!"
+]
+},
+"evenodd": {
+"title": "Socks on the Line",
+"file": "audio/songs/song-evenodd.mp3",
+"dur": 82.7,
+"lines": [
+"Hang the socks in pairs, my friend,",
+"two by two upon the line.",
+"Two, four, six, eight, ten,",
+"even numbers, every sock has a friend!",
+"One, three, five, seven, nine,",
+"odd numbers, one sock alone on the line!",
+"If every sock has got a pair, the number is even.",
+"If one is left alone, the number is odd.",
+"Two, four, six, eight, ten,",
+"even numbers, every sock has a friend!",
+"One, three, five, seven, nine,",
+"odd numbers, one sock alone on the line!"
+]
+},
+"make10": {
+"title": "Fill the Net with Ten",
+"file": "audio/songs/song-make10.mp3",
+"dur": 81.7,
+"lines": [
+"Nine fish and one fish fill the net with ten!",
+"Eight fish and two fish fill the net with ten!",
+"Seven fish and three fish fill the net with ten!",
+"Pull it in, pull it in,",
+"ten fish in the net!",
+"Two numbers make ten,",
+"don't you forget!",
+"Six fish and four fish fill the net with ten!",
+"Five fish and five fish fill the net with ten!",
+"Pull it in, pull it in,",
+"ten fish in the net!",
+"Two numbers make ten,",
+"don't you forget!",
+"Nine and one, eight and two, seven and three, six and four, five and five make ten!"
+]
+},
+"shapes": {
+"title": "Shapes in the Harbor",
+"file": "audio/songs/song-shapes.mp3",
+"dur": 82.7,
+"lines": [
+"A circle is round, like the wheel on a cart.",
+"A triangle has three sides, like a little sail.",
+"Circle, triangle, square, rectangle,",
+"I see shapes everywhere!",
+"A square has four sides, all the same, like a window.",
+"A rectangle has four sides, two long and two short, like the dock.",
+"Circle, triangle, square, rectangle,",
+"I see shapes everywhere!",
+"Round circle, three-sided triangle, square with four the same, rectangle long and short!"
+]
+},
+"pattern": {
+"title": "Buoys in a Row",
+"file": "audio/songs/song-pattern.mp3",
+"dur": 84.5,
+"lines": [
+"Out in the harbor the buoys bob along,",
+"a pattern that repeats, like the words of a song.",
+"Red buoy, blue buoy, red buoy, blue,",
+"red buoy, blue buoy, what comes next? Red!",
+"Find the part that repeats,",
+"then say what comes next.",
+"Red buoy, blue buoy, red buoy, blue,",
+"red buoy, blue buoy, what comes next? Red!"
+]
+},
+"coins": {
+"title": "Coins in My Pocket",
+"file": "audio/songs/song-coins.mp3",
+"dur": 74.8,
+"lines": [
+"I've got coins in my pocket, let's take a look:",
+"A penny is one cent,",
+"a nickel is five cents,",
+"a dime is ten cents,",
+"a quarter, twenty-five cents!",
+"The penny is brown, the nickel is big and thick,",
+"the dime is the smallest, the quarter is the biggest.",
+"A penny is one cent,",
+"a nickel is five cents,",
+"a dime is ten cents,",
+"a quarter, twenty-five cents!"
+]
+},
+"clock": {
+"title": "The Harbor Clock",
+"file": "audio/songs/song-clock.mp3",
+"dur": 82.6,
+"lines": [
+"Look up at the harbor clock,",
+"the long hand points straight up to twelve.",
+"The short hand tells the hour,",
+"the long hand on the twelve,",
+"that means o'clock, o'clock,",
+"it's time to ring the bell!",
+"Short hand on the three, it's three o'clock.",
+"Short hand on the seven, it's seven o'clock.",
+"Short hand on the twelve, it's twelve o'clock.",
+"The short hand tells the hour,",
+"the long hand on the twelve,",
+"that means o'clock, o'clock,",
+"it's time to ring the bell!"
+]
+},
+"days": {
+"title": "Seven Days God Gave",
+"file": "audio/songs/song-days.mp3",
+"dur": 78.9,
+"lines": [
+"Sunday, Monday, the week begins.",
+"Tuesday, Wednesday, mend the nets.",
+"Thursday, Friday, bake the bread.",
+"Saturday, the Sabbath, a day to rest and praise!",
+"Sunday, Monday, Tuesday, Wednesday,",
+"Thursday, Friday, Saturday!",
+"Seven days God gave us,",
+"thank You for the days!",
+"Six days we work, and on the seventh day we rest.",
+"Sunday, Monday, Tuesday, Wednesday,",
+"Thursday, Friday, Saturday!",
+"Seven days God gave us,",
+"thank You for the days!"
+]
+},
+"teens": {
+"title": "A Net of Ten and More",
+"file": "audio/songs/song-teens.mp3",
+"dur": 82.8,
+"lines": [
+"One full net of ten, and some more fish swim in,",
+"ten and some more, that's how the teen numbers begin!",
+"Ten and one make eleven. Ten and two make twelve.",
+"Ten and three make thirteen. Ten and four make fourteen.",
+"Ten and five make fifteen.",
+"One full net of ten, and some more fish swim in,",
+"ten and some more, that's how the teen numbers begin!",
+"Ten and six make sixteen. Ten and seven make seventeen.",
+"Ten and eight make eighteen. Ten and nine make nineteen.",
+"Two full nets of ten make twenty!",
+"One full net of ten, and some more fish swim in,",
+"ten and some more, that's how the teen numbers begin!"
+]
+},
+"ordinal10": {
+"title": "Boats Coming Home",
+"file": "audio/songs/song-ordinal10.mp3",
+"dur": 101.2,
+"lines": [
+"Here come the boats into the bay,",
+"let's name them as they come.",
+"First, second, third, fourth, fifth,",
+"sixth, seventh, eighth, ninth, tenth!",
+"The first boat leads the way back home,",
+"the tenth boat comes in last.",
+"First, second, third, fourth, fifth,",
+"sixth, seventh, eighth, ninth, tenth!",
+"Ten boats home safe in the bay!"
+]
+},
+"verse-P14": {
+"title": "Proverbs 1:7",
+"file": "audio/songs/song-verse-P14.mp3",
+"dur": 98.2,
+"lines": [
+"The fear of the LORD is the beginning of knowledge:",
+"(echo) The fear of the LORD is the beginning of knowledge:",
+"but fools despise wisdom and instruction.",
+"(echo) but fools despise wisdom and instruction.",
+"Proverbs 1:7",
+"The fear of the LORD is the beginning of knowledge:",
+"(echo) The fear of the LORD is the beginning of knowledge:",
+"but fools despise wisdom and instruction.",
+"(echo) but fools despise wisdom and instruction.",
+"Proverbs 1:7",
+"The fear of the LORD is the beginning of knowledge:",
+"(echo) The fear of the LORD is the beginning of knowledge:",
+"but fools despise wisdom and instruction.",
+"(echo) but fools despise wisdom and instruction.",
+"Proverbs 1:7"
+]
+},
+"verse-P15": {
+"title": "Colossians 3:23",
+"file": "audio/songs/song-verse-P15.mp3",
+"dur": 97.5,
+"lines": [
+"And whatsoever ye do, do it heartily,",
+"as to the Lord, and not unto men.",
+"Colossians three, twenty-three.",
+"And whatsoever ye do, do it heartily,",
+"as to the Lord, and not unto men.",
+"Colossians three, twenty-three.",
+"And whatsoever ye do, do it heartily,",
+"as to the Lord, and not unto men.",
+"Colossians three, twenty-three."
+]
+},
+"verse-P16": {
+"title": "Isaiah 40:12",
+"file": "audio/songs/song-verse-P16.mp3",
+"dur": 152.8,
+"lines": [
+"Who hath measured the waters in the hollow of his hand,",
+"(echo) Who hath measured the waters in the hollow of his hand,",
+"and meted out heaven with the span,",
+"(echo) and meted out heaven with the span,",
+"and comprehended the dust of the earth in a measure,",
+"(echo) and comprehended the dust of the earth in a measure,",
+"and weighed the mountains in scales, and the hills in a balance?",
+"(echo) and weighed the mountains in scales, and the hills in a balance?",
+"Isaiah 40:12",
+"Who hath measured the waters in the hollow of his hand,",
+"(echo) Who hath measured the waters in the hollow of his hand,",
+"and meted out heaven with the span,",
+"(echo) and meted out heaven with the span,",
+"and comprehended the dust of the earth in a measure,",
+"(echo) and comprehended the dust of the earth in a measure,",
+"and weighed the mountains in scales, and the hills in a balance?",
+"(echo) and weighed the mountains in scales, and the hills in a balance?",
+"Isaiah 40:12",
+"Who hath measured the waters in the hollow of his hand,",
+"(echo) Who hath measured the waters in the hollow of his hand,",
+"and meted out heaven with the span,",
+"(echo) and meted out heaven with the span,",
+"and comprehended the dust of the earth in a measure,",
+"(echo) and comprehended the dust of the earth in a measure,",
+"and weighed the mountains in scales, and the hills in a balance?",
+"(echo) and weighed the mountains in scales, and the hills in a balance?",
+"Isaiah 40:12"
+]
+},
+"verse-P17": {
+"title": "Psalm 139:17-18",
+"file": "audio/songs/song-verse-P17.mp3",
+"dur": 141.8,
+"lines": [
+"How precious also are thy thoughts unto me, O God!",
+"(echo) How precious also are thy thoughts unto me, O God!",
+"How great is the sum of them!",
+"(echo) How great is the sum of them!",
+"If I should count them, they are more in number than the sand:",
+"(echo) If I should count them, they are more in number than the sand:",
+"when I awake, I am still with thee.",
+"(echo) when I awake, I am still with thee.",
+"Psalm 139:17-18",
+"How precious also are thy thoughts unto me, O God!",
+"(echo) How precious also are thy thoughts unto me, O God!",
+"How great is the sum of them!",
+"(echo) How great is the sum of them!",
+"If I should count them, they are more in number than the sand:",
+"(echo) If I should count them, they are more in number than the sand:",
+"when I awake, I am still with thee.",
+"(echo) when I awake, I am still with thee.",
+"Psalm 139:17-18",
+"How precious also are thy thoughts unto me, O God!",
+"(echo) How precious also are thy thoughts unto me, O God!",
+"How great is the sum of them!",
+"(echo) How great is the sum of them!",
+"If I should count them, they are more in number than the sand:",
+"(echo) If I should count them, they are more in number than the sand:",
+"when I awake, I am still with thee.",
+"(echo) when I awake, I am still with thee.",
+"Psalm 139:17-18"
+]
+},
+"verse-H0": {
+"title": "Psalm 119:105",
+"file": "audio/songs/song-verse-H0.mp3",
+"dur": 87.3,
+"lines": [
+"Thy word is a lamp unto my feet,",
+"(echo) Thy word is a lamp unto my feet,",
+"and a light unto my path.",
+"(echo) and a light unto my path.",
+"Psalm 119:105",
+"Thy word is a lamp unto my feet,",
+"(echo) Thy word is a lamp unto my feet,",
+"and a light unto my path.",
+"(echo) and a light unto my path.",
+"Psalm 119:105",
+"Thy word is a lamp unto my feet,",
+"(echo) Thy word is a lamp unto my feet,",
+"and a light unto my path.",
+"(echo) and a light unto my path.",
+"Psalm 119:105"
+]
+},
+"verse-H1": {
+"title": "Psalm 147:4",
+"file": "audio/songs/song-verse-H1.mp3",
+"dur": 128.2,
+"lines": [
+"He telleth the number of the stars;",
+"he calleth them all by their names.",
+"Psalm one forty-seven, verse four.",
+"He telleth the number of the stars;",
+"he calleth them all by their names.",
+"Psalm one forty-seven, verse four.",
+"He telleth the number of the stars;",
+"he calleth them all by their names.",
+"Psalm one forty-seven, verse four."
+]
+},
+"verse-H2": {
+"title": "Psalm 90:12",
+"file": "audio/songs/song-verse-H2.mp3",
+"dur": 113.7,
+"lines": [
+"So teach us to number our days,",
+"that we may apply our hearts unto wisdom.",
+"Psalm ninety, verse twelve.",
+"So teach us to number our days,",
+"that we may apply our hearts unto wisdom.",
+"Psalm ninety, verse twelve.",
+"So teach us to number our days,",
+"that we may apply our hearts unto wisdom.",
+"Psalm ninety, verse twelve."
+]
+},
+"verse-H3": {
+"title": "Hebrews 13:16",
+"file": "audio/songs/song-verse-H3.mp3",
+"dur": 107.5,
+"lines": [
+"But to do good and to communicate forget not:",
+"for with such sacrifices God is well pleased.",
+"Hebrews thirteen, sixteen.",
+"But to do good and to communicate forget not:",
+"for with such sacrifices God is well pleased.",
+"Hebrews thirteen, sixteen.",
+"But to do good and to communicate forget not:",
+"for with such sacrifices God is well pleased.",
+"Hebrews thirteen, sixteen."
+]
+}
+};
+(function () {
+  /* which Harbor video each lesson song belongs to */
+  var IN = { count10: 'count10', count20: 'count20', numbers: 'numbers', order: 'order', ordinal: 'ordinal', evenodd: 'evenOdd', make10: 'make10', shapes: 'shapes',
+    pattern: 'pattern', coins: 'coins', clock: 'clock', days: 'days', teens: 'teens', ordinal10: 'ordinal10' };
+  Object.keys(IN).forEach(function (sid) {
+    var v = window.Video && Video.VIDEOS[IN[sid]]; if (!v || !SONGS[sid]) return;
+    var i = -1; v.scenes.forEach(function (sc, k) { if (sc.song && i < 0) i = k; });
+    var scene = { songId: sid, show: i >= 0 && v.scenes[i].song[0] && v.scenes[i].song[0].show };
+    if (i >= 0) v.scenes[i] = scene; else v.scenes.push(scene);
+  });
+  /* memory-verse songs by island */
+  SONGS.verseFor = { P14: 'verse-P14', P15: 'verse-P15', P16: 'verse-P16', P17: 'verse-P17', H0: 'verse-H0', H1: 'verse-H1', H2: 'verse-H2', H3: 'verse-H3' };
+})();

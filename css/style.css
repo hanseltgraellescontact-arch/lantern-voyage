@@ -569,3 +569,8 @@ body.g1 input{-webkit-user-select:text;user-select:text}
 .weekgrid div{background:#fff;border-radius:10px;padding:6px 10px;display:flex;flex-direction:column}
 .weekgrid b{font-size:1.4rem}
 .weekgrid span{color:#4a5a6a;font-size:.85rem}
+/* sung songs: words scroll along with the music */
+.lyrics { position: relative; max-height: 190px; overflow-y: auto; margin: 8px auto 0; max-width: 520px; text-align: center; font-size: 1.15rem; line-height: 1.5; scroll-behavior: smooth; }
+.lyrics div { color: #8a8478; padding: 1px 6px; border-radius: 8px; }
+.lyrics div.on { color: #22335e; font-weight: 800; background: #fff3c4; }
+.songbtn { margin-left: 6px; }

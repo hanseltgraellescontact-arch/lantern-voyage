@@ -52,6 +52,26 @@ var Video = (function () {
           cap.textContent = end; return Audio2.speak(end).then(function () { return wait(500); });
         });
       }
+      if (sc.songId && window.SONGS && SONGS[sc.songId]) {
+        /* a real sung song (MP3): the words scroll along, and the child can skip it */
+        var S0 = SONGS[sc.songId];
+        Audio2.holdMusic(true); Audio2.stop();
+        show((sc.show ? sc.show() : '') + '<div class="lyrics" id="lyr">' + S0.lines.map(function (l, i) { return '<div data-l="' + i + '">' + U.esc(l) + '</div>'; }).join('') + '</div>');
+        cap.innerHTML = '🎵 ' + U.esc(S0.title) + ' <button class="btn small plain" id="vskip">⏭ Skip song</button>';
+        song = Audio2.el('song'); song.loop = false; song.src = S0.file; song.volume = 1;
+        var lyr = U.$('#lyr', scr), rows = U.$$('[data-l]', lyr), lastL = -1;
+        return new Promise(function (res) {
+          var fin = function () { song && (song.onended = song.ontimeupdate = null); stopSong(); res(); };
+          U.$('#vskip', cap).onclick = fin;
+          song.onended = fin; song.onerror = fin;
+          song.ontimeupdate = function () {
+            if (my !== token) { fin(); return; }
+            var lead = Math.min(4, S0.dur * 0.05), f = Math.max(0, (song.currentTime - lead) / Math.max(1, S0.dur - lead - 2)), li = Math.min(rows.length - 1, Math.floor(f * rows.length));
+            if (li !== lastL && rows[li]) { if (rows[lastL]) rows[lastL].className = ''; rows[li].className = 'on'; lyr.scrollTop = rows[li].offsetTop - lyr.clientHeight / 2 + 20; lastL = li; }
+          };
+          var pr2 = song.play(); if (pr2 && pr2.catch) pr2.catch(fin);
+        });
+      }
       if (sc.song || sc.beat) {
         Audio2.holdMusic(true);
         song = Audio2.el('song'); song.src = 'audio/music/hsong.mp3'; song.loop = true; song.volume = Math.min(1, (Store.get().settings.music || 0.25) * 2.4);

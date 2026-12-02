@@ -205,7 +205,55 @@
       '<path d="M50 92 q4 -56 60 -58 q56 2 60 58 q-60 -16 -120 0z" fill="#ffffff"' + O4 + '/><path d="M54 84 q56 -18 112 0" stroke="#d9d4c6" stroke-width="4" fill="none"/><path d="M64 70 q46 -14 92 0" stroke="#d9d4c6" stroke-width="3" fill="none"/>' +
       '<path d="M50 92 q-8 30 4 60 l10 -4 q-6 -26 0 -52z" fill="#ffffff"' + O3 + '/><path d="M106 40 h8 v16 h-8z" fill="#e5533d"' + O3 + '/>');
   }
+
+  /* Keepers for the newer chapters, drawn from one friendly template:
+     skin, hair, outfit color, and a few extras (hat, beard, glasses, apron, and something held). */
+  function keeperMade(o, size) {
+    var skin = o.skin, skinD = shade(skin, -.15), hair = o.hair, top = o.top, hold = o.hold || '';
+    var hat = o.hat === 'cap' ? '<path d="M52 82 q4 -46 58 -48 q54 2 58 48 q-58 -14 -116 0z" fill="' + o.hatCol + '"' + O4 + '/><path d="M58 80 q52 -12 104 0 l20 8 q-70 -10 -128 2z" fill="' + shade(o.hatCol, -.2) + '"' + O3 + '/>' :
+      o.hat === 'chef' ? '<path d="M66 66 q-14 -34 14 -40 q6 -22 30 -18 q24 -6 30 18 q28 6 14 40z" fill="#ffffff"' + O4 + '/><path d="M66 66 h88 v14 h-88z" fill="#ffffff"' + O4 + '/>' :
+      o.hat === 'scarf' ? '<path d="M50 96 q2 -62 60 -62 q58 0 60 62 q-12 -30 -60 -34 q-48 4 -60 34z" fill="' + o.hatCol + '"' + O4 + '/><circle cx="160" cy="98" r="8" fill="' + o.hatCol + '"' + O3 + '/>' :
+      o.hat === 'bun' ? '<circle cx="110" cy="44" r="20" fill="' + hair + '"' + O4 + '/>' : '';
+    var hairTop = o.bald ? '<path d="M54 104 q-4 -22 6 -34 M166 104 q4 -22 -6 -34" stroke="' + hair + '" stroke-width="10" fill="none" stroke-linecap="round"/>' :
+      '<path d="M50 110 q-6 -64 60 -64 q66 0 60 64 q-14 -34 -60 -38 q-46 4 -60 38z" fill="' + hair + '"' + O4 + '/>';
+    var long = o.long ? '<path d="M52 104 q-12 50 6 80 l16 -6 q-12 -30 -6 -70z M168 104 q12 50 -6 80 l-16 -6 q12 -30 6 -70z" fill="' + hair + '"' + O4 + '/>' : '';
+    return svg(size || 170,
+      long +
+      '<path d="M70 236 l80 0 l10 50 l-100 0z" fill="' + (o.pants || shade(top, -.25)) + '"' + O4 + '/>' +
+      '<path d="M76 286 v14 M144 286 v14" stroke="' + skinD + '" stroke-width="12"/><path d="M62 306 q0 -12 20 -10 q14 0 14 10z M124 306 q0 -10 14 -10 q20 -2 20 10z" fill="#5a3a22"' + O4 + '/>' +
+      '<path d="M80 164 q-28 4 -36 30 l-10 46 q-2 12 10 14 l10 2 q10 0 12 -10 l6 -28 l-2 18 l80 0 l-2 -18 l6 28 q2 10 12 10 l10 -2 q12 -2 10 -14 l-10 -46 q-8 -26 -36 -30z" fill="' + top + '"' + O4 + '/>' +
+      (o.apron ? '<path d="M86 172 q24 10 48 0 l8 106 l-64 0z" fill="' + o.apron + '"' + O4 + '/><rect x="98" y="232" width="24" height="18" rx="3" fill="none" stroke="' + shade(o.apron, -.25) + '" stroke-width="3"/>' : '<path d="M110 166 v70" stroke="' + shade(top, -.25) + '" stroke-width="3"/><circle cx="110" cy="190" r="3" fill="#fff"/><circle cx="110" cy="210" r="3" fill="#fff"/>') +
+      hold + hands(skin, 46, 254, o.handX || 172, o.handY || 236) +
+      '<path d="M98 148 l24 0 l0 20 q-12 6 -24 0z" fill="' + skinD + '"' + O4 + '/>' +
+      '<ellipse cx="52" cy="116" rx="11" ry="14" fill="' + skin + '"' + O4 + '/><ellipse cx="168" cy="116" rx="11" ry="14" fill="' + skin + '"' + O4 + '/>' +
+      '<ellipse cx="110" cy="108" rx="58" ry="56" fill="' + skin + '"' + O4 + '/>' +
+      (o.beard ? '<path d="M56 116 q-2 52 54 54 q56 -2 54 -54 q-12 22 -28 24 q-26 -10 -52 0 q-16 -2 -28 -24z" fill="' + o.beard + '"' + O4 + '/>' : '') +
+      hairTop + hat + eyes(110) +
+      (o.glasses ? '<circle cx="88" cy="110" r="15" fill="none" stroke="' + O + '" stroke-width="3"/><circle cx="132" cy="110" r="15" fill="none" stroke="' + O + '" stroke-width="3"/><path d="M103 108 h14" stroke="' + O + '" stroke-width="3"/>' : '') +
+      '<path d="M78 92 q10 -6 20 -2 M122 90 q10 -4 20 2" stroke="' + (o.brow || hair) + '" stroke-width="4.5" fill="none" stroke-linecap="round"/>' +
+      '<ellipse cx="110" cy="126" rx="7" ry="5" fill="' + shade(skin, -.08) + '"' + O3 + '/>' +
+      '<ellipse cx="76" cy="132" rx="9" ry="5" fill="#ff7a7a" opacity=".4"/><ellipse cx="144" cy="132" rx="9" ry="5" fill="#ff7a7a" opacity=".4"/>' +
+      (o.beard ? '<path d="M96 144 q14 10 28 0" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round"/>' : '<path d="M94 138 q16 14 32 0 q-16 5 -32 0z" fill="#a8324a"' + O3 + '/>'));
+  }
+  var MADE = {
+    /* Tía Carmen, Sharing Shore: shares the day's catch fairly among families */
+    carmen: { skin: '#d09a6e', hair: '#3a2416', top: '#36b37e', hat: 'scarf', hatCol: '#ffd23f', long: true, apron: '#fff6e0',
+      hold: '<path d="M156 226 q2 26 26 26 q24 0 26 -26z" fill="#c98a3a"' + O4 + '/><path d="M162 222 q10 -14 22 0 q-12 12 -22 0z" fill="#9fd0ff"' + O3 + '/><path d="M180 218 q10 -14 22 0 q-12 12 -22 0z" fill="#ff9f1c"' + O3 + '/>' },
+    /* Señor Mateo, Basket Bay: the basket weaver */
+    mateo: { skin: '#a86f48', hair: '#1e1410', top: '#e5533d', hat: 'cap', hatCol: '#d8ad75', beard: '#2b1d14', pants: '#3a4a6b',
+      hold: '<path d="M158 222 h40 l-6 30 h-28z" fill="#d8ad75"' + O4 + '/><path d="M160 232 h36 M162 242 h32" stroke="#a0652d" stroke-width="2.5"/><path d="M164 222 q14 -22 28 0" fill="none" stroke="#a0652d" stroke-width="4"/>' },
+    /* Captain Iris, Compass Key: the navigator who writes step-by-step sailing plans (algorithms) */
+    iris: { skin: '#f0c8a0', hair: '#8a4b20', top: '#22335e', hat: 'cap', hatCol: '#22335e', glasses: true, long: true, pants: '#f3ead2',
+      hold: '<circle cx="182" cy="226" r="18" fill="#fff" stroke="' + O + '" stroke-width="4"/><path d="M182 210 l5 16 l-5 16 l-5 -16z" fill="#e5533d"/>', handX: 168, handY: 238 },
+    /* Mr. Kofi, the Net Loft: mends the nets and counts the floats by tens */
+    kofi: { skin: '#6b4226', hair: '#1a1210', top: '#ff9f1c', bald: true, beard: '#d9d4c6', brow: '#d9d4c6', apron: '#8fd3ff', glasses: true,
+      hold: '<path d="M156 214 l40 0 l0 36 l-40 0z" fill="none" stroke="#8d6a3a" stroke-width="3"/><path d="M156 226 h40 M156 238 h40 M168 214 v36 M182 214 v36" stroke="#8d6a3a" stroke-width="2"/><circle cx="196" cy="214" r="6" fill="#e5533d"' + O3 + '/>' },
+    /* Baker Hannah, Bakery Row: bakes bread for the harbor and gives some away */
+    hannah: { skin: '#f3d2b3', hair: '#e0b04a', top: '#ff8fb1', hat: 'chef', long: true, apron: '#ffffff',
+      hold: '<ellipse cx="184" cy="232" rx="24" ry="13" fill="#d99a4e"' + O4 + '/><path d="M170 228 l6 -4 M182 226 l6 -4 M194 228 l6 -4" stroke="#a8692a" stroke-width="3"/>' }
+  };
   function keeper(kind, size) {
+    if (MADE[kind]) return keeperMade(MADE[kind], size);
     if (kind === 'omar') return keeperOmar(size);
     if (kind === 'luz') return keeperLuz(size);
     if (kind === 'marisol') return keeperMarisol(size);

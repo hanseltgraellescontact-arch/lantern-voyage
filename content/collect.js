@@ -4,7 +4,7 @@
    - Treasures: a surprise chest sometimes appears after a passed lesson (about 1 in 4, and never more than 5 lessons apart).
      It holds shells or a treasure for the Treasure Shelf. Never more than one chest a day per child. */
 var Collect = (function () {
-  var VERSE = { ref: 'Genesis 1:21', text: 'So God created the great sea creatures and every living creature that moves, with which the waters swarm…' };
+  var VERSE = { ref: 'Genesis 1:21', text: 'And God created great whales, and every living creature that moveth, which the waters brought forth abundantly…' };
   var CREATURES = [
     { e: '🐠', n: 'Tropical Fish', f: 'Bright tropical fish live in warm water around coral reefs.' },
     { e: '🦀', n: 'Crab', f: 'A crab walks sideways on eight legs and pinches with two claws.' },
@@ -93,7 +93,7 @@ var Collect = (function () {
     }).join('');
     return '<div class="card" style="margin-bottom:14px"><h2>🌊 Tide Pool · ' + c.creatures.length + ' of ' + CREATURES.length + ' sea creatures</h2>' +
       '<p class="muted">A new creature joins when you master a skill or finish a ' + (p.course === 'harbor' ? 'part of the harbor' : 'lighthouse') + '.</p>' +
-      '<p class="worldview">"' + VERSE.text + '" (' + VERSE.ref + ', ESV)</p><div class="cgrid">' + cr + '</div></div>' +
+      '<p class="worldview">"' + VERSE.text + '" (' + VERSE.ref + ', KJV)</p><div class="cgrid">' + cr + '</div></div>' +
       '<div class="card" style="margin-bottom:14px"><h2>🧰 Treasure Shelf · ' + c.treasures.length + ' of ' + TREASURES.length + '</h2><p class="muted">Surprise chests sometimes appear after a lesson.</p><div class="cgrid">' + tr + '</div></div>';
   }
   return { afterQuest: afterQuest, maybeChest: maybeChest, chestHtml: chestHtml, bindChest: bindChest, creatureHtml: creatureHtml, pageHtml: pageHtml, CREATURES: CREATURES, TREASURES: TREASURES };

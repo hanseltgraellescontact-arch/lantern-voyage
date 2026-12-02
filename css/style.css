@@ -574,3 +574,4 @@ body.g1 input{-webkit-user-select:text;user-select:text}
 .lyrics div { color: #8a8478; padding: 1px 6px; border-radius: 8px; }
 .lyrics div.on { color: #22335e; font-weight: 800; background: #fff3c4; }
 .songbtn { margin-left: 6px; }
+.seanav { display: flex; justify-content: space-between; max-width: 1100px; margin: 0 auto 6px; gap: 8px; }

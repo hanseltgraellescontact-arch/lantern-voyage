@@ -201,7 +201,7 @@ var Parent = (function () {
 
   /* ---------- course position: where a child is, and moving the start point ---------- */
   function courseIslands(p) {
-    var ids = p.course === 'harbor' ? CONTENT.courses.harbor.districts.map(function (d) { return d.id; }) : CONTENT.seas[0].islands.map(function (i) { return i.id; });
+    var ids = p.course === 'harbor' ? CONTENT.courses.harbor.districts.map(function (d) { return d.id; }) : CONTENT.seas.reduce(function (a, s) { return a.concat(s.islands.map(function (i) { return i.id; })); }, []);
     return ids.filter(function (id) { return CONTENT.islands[id] && (CONTENT.islands[id].course || 'voyage') === (p.course || 'voyage'); }).map(function (id) { return CONTENT.islands[id]; });
   }
   function courseSteps(p) { var out = []; courseIslands(p).forEach(function (isl) { isl.quests.forEach(function (q) { out.push({ isl: isl, q: q }); }); }); return out; }

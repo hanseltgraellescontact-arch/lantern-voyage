@@ -52,8 +52,13 @@ var World = (function () {
 
   /* ------------ map ------------ */
   App.register('map', function (root) {
-    var p = Store.active(), sea = CONTENT.seas[0];
-    var shipAt = p.lastIsland || 'P14';
+    var p = Store.active(), seas = CONTENT.seas;
+    /* more than one sea: the Home Waters (end of Math 2), then the Bright Isles (Math 3). A sea opens when the last lighthouse of the sea before it is lit. */
+    function seaOpen(k) { if (k === 0 || p.preview || p.freePlay) return true; var prevSea = seas[k - 1], last = prevSea.islands[prevSea.islands.length - 1]; return !!(p.progress[last.id] && p.progress[last.id].lit); }
+    var si = typeof p.seaIdx === 'number' && seas[p.seaIdx] ? p.seaIdx : Math.max(0, seas.map(function (s) { return s.islands.some(function (i) { return i.id === p.lastIsland; }); }).indexOf(true));
+    if (!seaOpen(si)) si = 0;
+    var sea = seas[si];
+    var shipAt = p.lastIsland || sea.islands[0].id;
     var at = sea.islands.filter(function (i) { return i.id === shipAt; })[0] || sea.islands[0];
     var svg = '<svg viewBox="0 0 1200 700" preserveAspectRatio="xMidYMid meet">' +
       '<defs><radialGradient id="seag" cx="50%" cy="45%" r="75%"><stop offset="0" stop-color="#5fd6f5"/><stop offset=".6" stop-color="#2ab3e6"/><stop offset="1" stop-color="#1679b8"/></radialGradient></defs>' +
@@ -75,7 +80,8 @@ var World = (function () {
     svg += '<text x="600" y="60" text-anchor="middle" font-size="40" font-weight="800" fill="#fff" stroke="#0b4a73" stroke-width="6" paint-order="stroke">' + sea.name + '</text>';
     function sailable(idx) { // an island opens once the one before it is lit (a parent preview opens everything)
       var i = sea.islands[idx]; if (!CONTENT.islands[i.id]) return false;
-      if (idx === 0 || p.preview || p.freePlay) return true;
+      if (idx === 0) return seaOpen(si);
+      if (p.preview || p.freePlay) return true;
       var prev = p.progress[sea.islands[idx - 1].id]; return !!(prev && prev.lit) || !!(p.progress[i.id] && p.progress[i.id].pretestDone);
     }
     sea.islands.forEach(function (i, idx) {
@@ -89,18 +95,27 @@ var World = (function () {
       Art.ship(p.ship, 140).replace(/<svg[^>]*>/, '<svg x="0" y="0" width="140" height="100" viewBox="0 0 280 200">') + '</g></g>';
     svg += '<g transform="translate(1080,600)"><circle r="44" fill="#fff" opacity=".85"/><path d="M0 -36 l8 30 l-8 6 l-8 -6z" fill="#e5533d"/><path d="M0 36 l8 -30 l-8 -6 l-8 6z" fill="#22335e"/><text y="-48" text-anchor="middle" font-weight="800" fill="#fff">N</text></g>';
     svg += '</svg>';
-    root.innerHTML = '<div class="screen sea" style="padding-top:12px">' + hud(p) + '<div class="mapwrap">' + svg + '</div>' +
+    var nav = seas.length > 1 ? '<div class="seanav">' + (si > 0 ? '<button class="btn small plain" id="seaprev">◀ ' + U.esc(seas[si - 1].name) + '</button>' : '<span></span>') +
+      (si < seas.length - 1 ? '<button class="btn small' + (seaOpen(si + 1) ? ' blue' : ' plain') + '" id="seanext">' + U.esc(seas[si + 1].name) + (seaOpen(si + 1) ? ' ▶' : ' 🔒') + '</button>' : '<span></span>') + '</div>' : '';
+    root.innerHTML = '<div class="screen sea" style="padding-top:12px">' + hud(p) + nav + '<div class="mapwrap">' + svg + '</div>' +
       '<div class="hud" style="position:static;justify-content:center">' + Art.parrot(70) +
       '<div class="speaker"><div class="bubble">Tap an island to sail there! The islands in the fog are still ahead of us.</div></div></div></div>';
     bindHud(root);
+    var sp = U.$('#seaprev', root), sn = U.$('#seanext', root);
+    if (sp) sp.onclick = function () { p.seaIdx = si - 1; Store.save(); Audio2.sfx('whoosh'); App.go('map'); };
+    if (sn) sn.onclick = function () {
+      if (!seaOpen(si + 1)) { var last = sea.islands[sea.islands.length - 1]; Audio2.speak('First let\'s relight the lighthouse on ' + last.name + '. Then we can sail to ' + seas[si + 1].name + '!', { who: 'parrot' }); U.toast('Light ' + last.name + ' first'); return; }
+      p.seaIdx = si + 1; Store.save(); Audio2.sfx('whoosh'); App.go('map');
+    };
     U.$$('.map-island', root).forEach(function (g) {
       g.onclick = function () {
         var id = g.getAttribute('data-island');
         var info = sea.islands.filter(function (i) { return i.id === id; })[0];
         var ix = sea.islands.indexOf(info);
         if (CONTENT.islands[id] && !sailable(ix)) {
-          Audio2.speak('First let\'s relight the lighthouse on ' + sea.islands[ix - 1].name + '. Then we can sail to ' + info.name + '!', { who: 'parrot' });
-          U.toast('Light ' + sea.islands[ix - 1].name + ' first'); return;
+          var before = ix > 0 ? sea.islands[ix - 1] : seas[si - 1].islands[seas[si - 1].islands.length - 1];
+          Audio2.speak('First let\'s relight the lighthouse on ' + before.name + '. Then we can sail to ' + info.name + '!', { who: 'parrot' });
+          U.toast('Light ' + before.name + ' first'); return;
         }
         if (!CONTENT.islands[id]) {
           Audio2.speak(info.name + ' is still covered in fog. We will sail there later in our voyage!', { who: 'parrot' });
@@ -115,6 +130,7 @@ var World = (function () {
       };
     });
     if (!p.mapHintSeen) { Audio2.speak('Ahoy, Captain! This is the map of the Home Waters. Tap Slice Isle to sail there.', { who: 'parrot' }); p.mapHintSeen = true; Store.save(); }
+    if (si > 0 && !(p.seaHint || {})[sea.id]) { p.seaHint = p.seaHint || {}; p.seaHint[sea.id] = 1; Store.save(); Audio2.speak('Ahoy, Captain! Welcome to ' + sea.name + '! New islands are waiting for their lighthouses to be lit.', { who: 'parrot' }); }
   });
 
   /* ------------ island: a level map with one lantern stop per quest ------------ */
@@ -140,7 +156,7 @@ var World = (function () {
     [[60, 380, 1], [960, 600, .8], [560, 230, .9], [940, 70, 1.1], [180, 610, .7]].forEach(function (r) { svg += Art.rock(r[0], r[1], r[2]); });
     svg += '<g opacity=".25" fill="#0b4a73"><path d="M840 560 q20 -12 40 0 q-20 12 -40 0z M880 560 l10 -7 v14z"/><path d="M420 600 q14 -9 28 0 q-14 9 -28 0z M448 600 l8 -5 v10z"/></g>';
     // the bakery island with Abuela Rosa's shop and the big lighthouse
-    svg += '<g transform="translate(860,190)">' + Art.islet(130, 52, true) + (isl.id === 'P15' ? Art.kiteShop(-58, -78) : isl.id === 'P16' ? Art.weatherStation(-50, -96) : isl.id === 'P17' ? Art.caravanTent(-62, -84) : Art.bakery(-58, -78)) + Art.palm(70, -10, .8) + '</g>';
+    svg += '<g transform="translate(860,190)">' + Art.islet(130, 52, true) + (isl.id === 'P15' ? Art.kiteShop(-58, -78) : isl.id === 'P16' ? Art.weatherStation(-50, -96) : isl.id === 'P17' ? Art.caravanTent(-62, -84) : isl.id === 'P14' ? Art.bakery(-58, -78) : Art.shop(-58, -78, (CONTENT.seas.reduce(function (a, s) { return a.concat(s.islands); }, []).filter(function (i) { return i.id === isl.id; })[0] || {}).kind)) + Art.palm(70, -10, .8) + '</g>';
     // stepping stones between stops
     var SP = stopsFor(isl);
     for (var i = 0; i < SP.length - 1; i++) {

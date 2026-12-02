@@ -145,7 +145,7 @@
       setsOf2: 'Making sets of 2', setsOf3: 'Making sets of 3', divSign: 'The division sign', divMeaning: 'What each number means', relatedDiv: 'Related multiplication and division', missingFactor: 'Missing factors',
       add4: 'Adding 4-digit numbers', sub4: 'Subtracting 4-digit numbers', digitValue: 'Value of a digit', expanded: 'Standard and expanded form', perimeterCm: 'Perimeter (metric)', coordRead: 'Coordinate graphs',
       mulFact: 'Multiplication facts', add2: '2-digit adding', sub2: '2-digit subtracting', clockTime: 'Telling time', shadedFraction: 'Writing fractions', thermoRead: 'Reading a thermometer' },
-    verse: { ref: 'Galatians 6:2', version: 'ESV', text: 'Bear one another\'s burdens, and so fulfill the law of Christ.' },
+    verse: { ref: 'Galatians 6:2', version: 'KJV', text: 'Bear ye one another\'s burdens, and so fulfil the law of Christ.' },
     story: {
       title: 'Moses Shares the Work', ref: 'Exodus 18:21 (ESV)',
       panels: [

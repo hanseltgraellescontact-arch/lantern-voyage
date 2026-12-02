@@ -219,7 +219,7 @@
       div23: 'Dividing by 2 or 3', div45: 'Dividing by 4 or 5', div1: 'Dividing by 1', divStory: 'Division word problems', relatedDiv: 'Related multiplication and division', missingFactor: 'Missing factors',
       add4: 'Adding 4-digit numbers', sub4: 'Subtracting 4-digit numbers', expanded: 'Standard and expanded form', coordRead: 'Coordinate graphs', perimeterCm: 'Perimeter (metric)',
       mulFact: 'Multiplication facts', add2: '2-digit adding', sub2: '2-digit subtracting', clockTime: 'Telling time', shadedFraction: 'Writing fractions' },
-    verse: { ref: '1 Corinthians 14:40', version: 'ESV', text: 'But all things should be done decently and in order.' },
+    verse: { ref: '1 Corinthians 14:40', version: 'KJV', text: 'Let all things be done decently and in order.' },
     story: {
       title: 'Noah Follows the Plan', ref: 'Genesis 6:22 (ESV)',
       panels: [

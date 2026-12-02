@@ -250,7 +250,7 @@
       longerBy: 'How much longer', perimeterCm: 'Perimeter (metric)', coordRead: 'Coordinate graphs', ifThen: 'IF-THEN-ELSE coding', debugCode: 'Fixing programs', perimeter: 'Perimeter', planeName: 'Naming plane figures',
       solidName: 'Naming solid figures', lineKind: 'Kinds of lines', symmetry: 'Symmetry', patternNext: 'Patterns', mulFact: 'Multiplication facts', add2: '2-digit adding', sub2: '2-digit subtracting',
       clockTime: 'Telling time', shadedFraction: 'Writing fractions' },
-    verse: { ref: 'Isaiah 40:12', version: 'ESV', text: 'Who has measured the waters in the hollow of his hand and marked off the heavens with a span, enclosed the dust of the earth in a measure and weighed the mountains in scales and the hills in a balance?' },
+    verse: { ref: 'Isaiah 40:12', version: 'KJV', text: 'Who hath measured the waters in the hollow of his hand, and meted out heaven with the span, and comprehended the dust of the earth in a measure, and weighed the mountains in scales, and the hills in a balance?' },
     story: {
       title: 'Elijah and the Little Cloud', ref: '1 Kings 18:44 (ESV)',
       panels: [

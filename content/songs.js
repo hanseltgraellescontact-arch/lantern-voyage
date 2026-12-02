@@ -1,5 +1,5 @@
-/* Sung lesson songs and memory-verse songs (made with Google Lyria; verse words are the KJV, unchanged).
-   Lesson songs play inside the matching "Watch & learn" video; verse songs play from the memory-verse page. */
+/* Sung lesson songs and memory-verse songs (Google Lyria; verse words are the KJV, unchanged).
+   Lesson songs play inside the matching "Watch & learn" video (or from the 🎵 Song button in a keeper's lesson); verse songs play from the memory-verse page. */
 var SONGS = {
 "count10": {
 "title": "Loading Day",
@@ -263,6 +263,127 @@ var SONGS = {
 "Ten boats home safe in the bay!"
 ]
 },
+"verse-P15": {
+"title": "Colossians 3:23",
+"file": "audio/songs/song-verse-P15.mp3",
+"dur": 97.5,
+"lines": [
+"And whatsoever ye do, do it heartily,",
+"as to the Lord, and not unto men.",
+"Colossians three, twenty-three.",
+"And whatsoever ye do, do it heartily,",
+"as to the Lord, and not unto men.",
+"Colossians three, twenty-three.",
+"And whatsoever ye do, do it heartily,",
+"as to the Lord, and not unto men.",
+"Colossians three, twenty-three."
+]
+},
+"verse-H1": {
+"title": "Psalm 147:4",
+"file": "audio/songs/song-verse-H1.mp3",
+"dur": 128.2,
+"lines": [
+"He telleth the number of the stars;",
+"he calleth them all by their names.",
+"Psalm one forty-seven, verse four.",
+"He telleth the number of the stars;",
+"he calleth them all by their names.",
+"Psalm one forty-seven, verse four.",
+"He telleth the number of the stars;",
+"he calleth them all by their names.",
+"Psalm one forty-seven, verse four."
+]
+},
+"verse-H2": {
+"title": "Psalm 90:12",
+"file": "audio/songs/song-verse-H2.mp3",
+"dur": 113.7,
+"lines": [
+"So teach us to number our days,",
+"that we may apply our hearts unto wisdom.",
+"Psalm ninety, verse twelve.",
+"So teach us to number our days,",
+"that we may apply our hearts unto wisdom.",
+"Psalm ninety, verse twelve.",
+"So teach us to number our days,",
+"that we may apply our hearts unto wisdom.",
+"Psalm ninety, verse twelve."
+]
+},
+"verse-H3": {
+"title": "Hebrews 13:16",
+"file": "audio/songs/song-verse-H3.mp3",
+"dur": 107.5,
+"lines": [
+"But to do good and to communicate forget not:",
+"for with such sacrifices God is well pleased.",
+"Hebrews thirteen, sixteen.",
+"But to do good and to communicate forget not:",
+"for with such sacrifices God is well pleased.",
+"Hebrews thirteen, sixteen.",
+"But to do good and to communicate forget not:",
+"for with such sacrifices God is well pleased.",
+"Hebrews thirteen, sixteen."
+]
+},
+"tens": {
+"title": "Bundles of Ten",
+"file": "audio/songs/song-tens.mp3",
+"dur": 74.4,
+"lines": [
+"Up in the loft, Mr. Kofi ties the floats,",
+"ten in a bundle for the fishing boats.",
+"Ten, twenty, thirty, forty, fifty,",
+"sixty, seventy, eighty, ninety, one hundred!",
+"Count the bundles by tens, then count the ones,",
+"that's the way the counting's done!",
+"Three bundles of ten and four more on the floor,",
+"thirty and four make thirty-four!",
+"Ten, twenty, thirty, forty, fifty,",
+"sixty, seventy, eighty, ninety, one hundred!",
+"Count the bundles by tens, then count the ones,",
+"that's the way the counting's done!"
+]
+},
+"takeaway": {
+"title": "Take Away at the Bakery",
+"file": "audio/songs/song-takeaway.mp3",
+"dur": 83.0,
+"lines": [
+"Five warm loaves upon the shelf,",
+"two went home with Mrs. Delf.",
+"Take away, take away, minus means take away!",
+"Count the ones that are left today!",
+"Five take away two leaves three,",
+"three warm loaves for you and me!",
+"Four little muffins, take away none,",
+"four are still there, every one!",
+"Four little muffins, take them all,",
+"zero are left, none at all!",
+"Take away, take away, minus means take away!",
+"Count the ones that are left today!"
+]
+},
+"share": {
+"title": "Equal Shares",
+"file": "audio/songs/song-share.mp3",
+"dur": 81.4,
+"lines": [
+"Twelve fish came in on the evening tide,",
+"Tía Carmen shares them, side by side.",
+"Make equal sets, make them fair,",
+"every family gets the same share!",
+"Twelve divided by three is four,",
+"four bags of fish go out the door!",
+"Multiply and divide are a family too,",
+"four times three is twelve, it's true!",
+"Make equal sets, make them fair,",
+"every family gets the same share!",
+"Twelve divided by three is four,",
+"four bags of fish go out the door!"
+]
+},
 "verse-P14": {
 "title": "Proverbs 1:7",
 "file": "audio/songs/song-verse-P14.mp3",
@@ -283,22 +404,6 @@ var SONGS = {
 "but fools despise wisdom and instruction.",
 "(echo) but fools despise wisdom and instruction.",
 "Proverbs 1:7"
-]
-},
-"verse-P15": {
-"title": "Colossians 3:23",
-"file": "audio/songs/song-verse-P15.mp3",
-"dur": 97.5,
-"lines": [
-"And whatsoever ye do, do it heartily,",
-"as to the Lord, and not unto men.",
-"Colossians three, twenty-three.",
-"And whatsoever ye do, do it heartily,",
-"as to the Lord, and not unto men.",
-"Colossians three, twenty-three.",
-"And whatsoever ye do, do it heartily,",
-"as to the Lord, and not unto men.",
-"Colossians three, twenty-three."
 ]
 },
 "verse-P16": {
@@ -391,65 +496,138 @@ var SONGS = {
 "Psalm 119:105"
 ]
 },
-"verse-H1": {
-"title": "Psalm 147:4",
-"file": "audio/songs/song-verse-H1.mp3",
-"dur": 128.2,
+"verse-P18": {
+"title": "2 Corinthians 9:7",
+"file": "audio/songs/song-verse-P18.mp3",
+"dur": 131.0,
 "lines": [
-"He telleth the number of the stars;",
-"he calleth them all by their names.",
-"Psalm one forty-seven, verse four.",
-"He telleth the number of the stars;",
-"he calleth them all by their names.",
-"Psalm one forty-seven, verse four.",
-"He telleth the number of the stars;",
-"he calleth them all by their names.",
-"Psalm one forty-seven, verse four."
+"Every man according as he purposeth in his heart, so let him give;",
+"(echo) Every man according as he purposeth in his heart, so let him give;",
+"not grudgingly, or of necessity:",
+"(echo) not grudgingly, or of necessity:",
+"for God loveth a cheerful giver.",
+"(echo) for God loveth a cheerful giver.",
+"2 Corinthians 9:7",
+"Every man according as he purposeth in his heart, so let him give;",
+"(echo) Every man according as he purposeth in his heart, so let him give;",
+"not grudgingly, or of necessity:",
+"(echo) not grudgingly, or of necessity:",
+"for God loveth a cheerful giver.",
+"(echo) for God loveth a cheerful giver.",
+"2 Corinthians 9:7",
+"Every man according as he purposeth in his heart, so let him give;",
+"(echo) Every man according as he purposeth in his heart, so let him give;",
+"not grudgingly, or of necessity:",
+"(echo) not grudgingly, or of necessity:",
+"for God loveth a cheerful giver.",
+"(echo) for God loveth a cheerful giver.",
+"2 Corinthians 9:7"
 ]
 },
-"verse-H2": {
-"title": "Psalm 90:12",
-"file": "audio/songs/song-verse-H2.mp3",
-"dur": 113.7,
+"verse-P19": {
+"title": "Galatians 6:2",
+"file": "audio/songs/song-verse-P19.mp3",
+"dur": 87.3,
 "lines": [
-"So teach us to number our days,",
-"that we may apply our hearts unto wisdom.",
-"Psalm ninety, verse twelve.",
-"So teach us to number our days,",
-"that we may apply our hearts unto wisdom.",
-"Psalm ninety, verse twelve.",
-"So teach us to number our days,",
-"that we may apply our hearts unto wisdom.",
-"Psalm ninety, verse twelve."
+"Bear ye one another's burdens,",
+"(echo) Bear ye one another's burdens,",
+"and so fulfil the law of Christ.",
+"(echo) and so fulfil the law of Christ.",
+"Galatians 6:2",
+"Bear ye one another's burdens,",
+"(echo) Bear ye one another's burdens,",
+"and so fulfil the law of Christ.",
+"(echo) and so fulfil the law of Christ.",
+"Galatians 6:2",
+"Bear ye one another's burdens,",
+"(echo) Bear ye one another's burdens,",
+"and so fulfil the law of Christ.",
+"(echo) and so fulfil the law of Christ.",
+"Galatians 6:2"
 ]
 },
-"verse-H3": {
-"title": "Hebrews 13:16",
-"file": "audio/songs/song-verse-H3.mp3",
-"dur": 107.5,
+"verse-P20": {
+"title": "1 Corinthians 14:40",
+"file": "audio/songs/song-verse-P20.mp3",
+"dur": 87.3,
 "lines": [
-"But to do good and to communicate forget not:",
-"for with such sacrifices God is well pleased.",
-"Hebrews thirteen, sixteen.",
-"But to do good and to communicate forget not:",
-"for with such sacrifices God is well pleased.",
-"Hebrews thirteen, sixteen.",
-"But to do good and to communicate forget not:",
-"for with such sacrifices God is well pleased.",
-"Hebrews thirteen, sixteen."
+"Let all things be done decently",
+"(echo) Let all things be done decently",
+"and in order.",
+"(echo) and in order.",
+"1 Corinthians 14:40",
+"Let all things be done decently",
+"(echo) Let all things be done decently",
+"and in order.",
+"(echo) and in order.",
+"1 Corinthians 14:40",
+"Let all things be done decently",
+"(echo) Let all things be done decently",
+"and in order.",
+"(echo) and in order.",
+"1 Corinthians 14:40"
+]
+},
+"verse-H4": {
+"title": "Psalm 104:24",
+"file": "audio/songs/song-verse-H4.mp3",
+"dur": 109.1,
+"lines": [
+"O LORD, how manifold are thy works!",
+"(echo) O LORD, how manifold are thy works!",
+"in wisdom hast thou made them all:",
+"(echo) in wisdom hast thou made them all:",
+"the earth is full of thy riches.",
+"(echo) the earth is full of thy riches.",
+"Psalm 104:24",
+"O LORD, how manifold are thy works!",
+"(echo) O LORD, how manifold are thy works!",
+"in wisdom hast thou made them all:",
+"(echo) in wisdom hast thou made them all:",
+"the earth is full of thy riches.",
+"(echo) the earth is full of thy riches.",
+"Psalm 104:24",
+"O LORD, how manifold are thy works!",
+"(echo) O LORD, how manifold are thy works!",
+"in wisdom hast thou made them all:",
+"(echo) in wisdom hast thou made them all:",
+"the earth is full of thy riches.",
+"(echo) the earth is full of thy riches.",
+"Psalm 104:24"
+]
+},
+"verse-H5": {
+"title": "Philippians 4:19",
+"file": "audio/songs/song-verse-H5.mp3",
+"dur": 98.2,
+"lines": [
+"But my God shall supply all your need",
+"(echo) But my God shall supply all your need",
+"according to his riches in glory by Christ Jesus.",
+"(echo) according to his riches in glory by Christ Jesus.",
+"Philippians 4:19",
+"But my God shall supply all your need",
+"(echo) But my God shall supply all your need",
+"according to his riches in glory by Christ Jesus.",
+"(echo) according to his riches in glory by Christ Jesus.",
+"Philippians 4:19",
+"But my God shall supply all your need",
+"(echo) But my God shall supply all your need",
+"according to his riches in glory by Christ Jesus.",
+"(echo) according to his riches in glory by Christ Jesus.",
+"Philippians 4:19"
 ]
 }
 };
 (function () {
-  /* which Harbor video each lesson song belongs to */
   var IN = { count10: 'count10', count20: 'count20', numbers: 'numbers', order: 'order', ordinal: 'ordinal', evenodd: 'evenOdd', make10: 'make10', shapes: 'shapes',
-    pattern: 'pattern', coins: 'coins', clock: 'clock', days: 'days', teens: 'teens', ordinal10: 'ordinal10' };
+    pattern: 'pattern', coins: 'coins', clock: 'clock', days: 'days', teens: 'teens', ordinal10: 'ordinal10', tens: 'tens50', takeaway: 'minus' };
   Object.keys(IN).forEach(function (sid) {
     var v = window.Video && Video.VIDEOS[IN[sid]]; if (!v || !SONGS[sid]) return;
     var i = -1; v.scenes.forEach(function (sc, k) { if (sc.song && i < 0) i = k; });
     var scene = { songId: sid, show: i >= 0 && v.scenes[i].song[0] && v.scenes[i].song[0].show };
     if (i >= 0) v.scenes[i] = scene; else v.scenes.push(scene);
   });
-  /* memory-verse songs by island */
-  SONGS.verseFor = { P14: 'verse-P14', P15: 'verse-P15', P16: 'verse-P16', P17: 'verse-P17', H0: 'verse-H0', H1: 'verse-H1', H2: 'verse-H2', H3: 'verse-H3' };
+  SONGS.verseFor = { P14: 'verse-P14', P15: 'verse-P15', P16: 'verse-P16', P17: 'verse-P17', P18: 'verse-P18', P19: 'verse-P19', P20: 'verse-P20',
+    H0: 'verse-H0', H1: 'verse-H1', H2: 'verse-H2', H3: 'verse-H3', H4: 'verse-H4', H5: 'verse-H5' };
 })();

@@ -280,6 +280,8 @@ var Art = (function () {
       case 'share': return '<rect x="-36" y="-22" width="14" height="14" fill="#c98a3a"/><rect x="-20" y="-22" width="14" height="14" fill="#c98a3a"/><rect x="-28" y="-36" width="14" height="14" fill="#e0a85a"/>';
       case 'basket': return '<path d="M-36 -24 h28 l-4 18 h-20z" fill="#c98a3a"/><path d="M-30 -24 q8 -14 16 0" stroke="#8d5730" stroke-width="3" fill="none"/>';
       case 'compass': return '<circle cx="-20" cy="-22" r="14" fill="#fff" stroke="#22335e" stroke-width="3"/><path d="M-20 -34 l4 12 l-4 12 l-4 -12z" fill="#e5533d"/>';
+      case 'sums': return '<circle cx="-24" cy="-24" r="14" fill="#3b8fd9"/><path d="M-24 -32 v16 M-32 -24 h16" stroke="#fff" stroke-width="4"/>';
+      case 'place': return '<rect x="-40" y="-30" width="12" height="24" fill="#b48ef0"/><rect x="-26" y="-22" width="12" height="16" fill="#9fd0ff"/><rect x="-12" y="-14" width="8" height="8" fill="#ffd23f"/>';
     }
     return '';
   }
@@ -387,6 +389,17 @@ var Art = (function () {
     return g + '</g>';
   }
   function lighthouseIcon(size) { return '<svg viewBox="-60 -140 120 150" width="' + size + '" height="' + size * 1.25 + '">' + lighthouseO(0, 0, 1, true) + '</svg>'; }
+  /* a shop or house for the newer islands: a cottage with a sign that shows what happens there */
+  var SHOPS = { share: ['#36b37e', 'fish', '#3b8fd9', 'COMPARTIR'], basket: ['#c98a3a', 'basket', null, 'CESTAS'], compass: ['#22335e', 'anchor', null, 'NAVEGAR'],
+    sums: ['#3b8fd9', 'star', '#ffd23f', 'SUMAS'], place: ['#b48ef0', 'crate', null, 'MERCADO'] };
+  function shop(x, y, kind) {
+    var c = SHOPS[kind] || SHOPS.share;
+    return '<g transform="translate(' + x + ',' + y + ')"><rect x="0" y="22" width="80" height="54" fill="#fff6e0" stroke="' + OL + '" stroke-width="3"/>' +
+      '<path d="M-8 24 l48 -30 l48 30z" fill="' + c[0] + '" stroke="' + OL + '" stroke-width="3" stroke-linejoin="round"/><rect x="30" y="44" width="20" height="32" rx="3" fill="#a0612b" stroke="' + OL + '" stroke-width="2.5"/>' +
+      '<rect x="8" y="34" width="16" height="14" fill="#bfe9ff" stroke="' + OL + '" stroke-width="2"/><rect x="56" y="34" width="16" height="14" fill="#bfe9ff" stroke="' + OL + '" stroke-width="2"/>' +
+      '<rect x="8" y="6" width="64" height="14" rx="4" fill="#fff" stroke="' + OL + '" stroke-width="2"/><text x="40" y="17" text-anchor="middle" font-size="8.5" font-weight="800" fill="' + c[0] + '">' + c[3] + '</text>' +
+      '<g transform="translate(78,-14)">' + Art.icon(c[1], 34, c[2]).replace('<svg ', '<svg x="0" y="0" ') + '</g></g>';
+  }
   function bakery(x, y) {
     return '<g transform="translate(' + x + ',' + y + ')"><rect x="0" y="22" width="80" height="54" fill="#ffefd2" stroke="' + OL + '" stroke-width="3"/>' +
       '<path d="M-8 24 l48 -30 l48 30z" fill="#e5533d" stroke="' + OL + '" stroke-width="3" stroke-linejoin="round"/><rect x="30" y="44" width="20" height="32" rx="3" fill="#a0612b" stroke="' + OL + '" stroke-width="2.5"/>' +
@@ -483,7 +496,7 @@ var Art = (function () {
     return v;
   }
 
-  return { titleScene: titleScene, nightSky: nightSky, cloud: cloud, stack: stack, starfish: starfish, palmBig: palmBig, rock: rock, islet: islet, lanternPost: lanternPost, compassPost: compassPost, lighthouseO: lighthouseO, lighthouseIcon: lighthouseIcon, bakery: bakery, kiteShop: kiteShop, weatherStation: weatherStation, caravanTent: caravanTent,
+  return { titleScene: titleScene, nightSky: nightSky, cloud: cloud, stack: stack, starfish: starfish, palmBig: palmBig, rock: rock, islet: islet, lanternPost: lanternPost, compassPost: compassPost, lighthouseO: lighthouseO, lighthouseIcon: lighthouseIcon, bakery: bakery, shop: shop, kiteShop: kiteShop, weatherStation: weatherStation, caravanTent: caravanTent,
     PBODY: PBODY, PWING: PWING, PBEAK: PBEAK, PWEAR: PWEAR, captain: captain, parrot: parrot, keeperRosa: keeperRosa, ship: ship, lighthouse: lighthouse, palm: palm, mapIsland: mapIsland,
     icon: icon, star: star, sliceIsleScene: sliceIsleScene,
     SKINS: SKINS, HAIRCOLORS: HAIRCOLORS, OUTFITS: OUTFITS, HAIRS: HAIRS, HATS: HATS, SAILS: SAILS, GLOWS: GLOWS };

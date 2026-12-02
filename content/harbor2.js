@@ -51,7 +51,7 @@
       { id: 'H4-x3', icon: 'book', title: 'Hundred Chart Hunt', shells: 15, text: 'Find a number on a hundred chart (or a calendar). Say the number before it and the number after it.' },
       { id: 'H4-x4', icon: 'heart', title: 'Count God\'s Creatures', shells: 15, text: 'Go outside. Count birds, leaves, or rocks by fives or tens. Thank God for making so many!' }
     ],
-    verse: { ref: 'Psalm 104:24', version: 'ESV', text: 'O Lord, how manifold are your works! In wisdom have you made them all; the earth is full of your creatures.' },
+    verse: { ref: 'Psalm 104:24', version: 'KJV', text: 'O LORD, how manifold are thy works! in wisdom hast thou made them all: the earth is full of thy riches.' },
     story: {
       title: 'A Net Full of Fish', ref: 'John 21:11 (ESV)',
       panels: [
@@ -214,7 +214,7 @@
       { id: 'H5-x3', icon: 'book', title: 'Draw and Cross Out', shells: 15, text: 'Draw 5 circles. Cross out 3. How many are left? Write the subtraction sentence. Make up your own!' },
       { id: 'H5-x4', icon: 'heart', title: 'Toy Giveaway', shells: 20, text: 'With a parent, choose a toy or book to give to a child who needs one. Count your toys before and after.' }
     ],
-    verse: { ref: 'Philippians 4:19', version: 'ESV', text: 'And my God will supply every need of yours according to his riches in glory in Christ Jesus.' },
+    verse: { ref: 'Philippians 4:19', version: 'KJV', text: 'But my God shall supply all your need according to his riches in glory by Christ Jesus.' },
     story: {
       title: 'The Flour That Did Not Run Out', ref: '1 Kings 17:16 (ESV)',
       panels: [

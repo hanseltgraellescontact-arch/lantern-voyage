@@ -365,7 +365,7 @@
   };
 
   /* ---------------- the island ---------------- */
-  var VERSE = { ref: 'Proverbs 1:7', version: 'ESV', text: 'The fear of the LORD is the beginning of knowledge; fools despise wisdom and instruction.' };
+  var VERSE = { ref: 'Proverbs 1:7', version: 'KJV', text: 'The fear of the LORD is the beginning of knowledge: but fools despise wisdom and instruction.' };
 
   CONTENT.islands.P14 = {
     id: 'P14', name: 'Slice Isle', sea: 'home',

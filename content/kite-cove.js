@@ -236,7 +236,7 @@
       vennPlace: 'Venn diagrams', congruent: 'Congruent and similar', symmetry: 'Symmetry', solidName: 'Naming solid figures', solidParts: 'Faces, edges, vertices', planeOrSolid: 'Plane or solid',
       perimeter: 'Perimeter', measureLine: 'Measuring lines', lineKind: 'Kinds of lines', mulFact: 'Multiplication facts', add2: '2-digit adding', sub2: '2-digit subtracting', clockTime: 'Telling time',
       shadedFraction: 'Writing fractions', compareUnit: 'Comparing unit fractions', setFraction: 'Part of a set', circleGraph: 'Circle graphs' },
-    verse: { ref: 'Colossians 3:23', version: 'ESV', text: 'Whatever you do, work heartily, as for the Lord and not for men,' },
+    verse: { ref: 'Colossians 3:23', version: 'KJV', text: 'And whatsoever ye do, do it heartily, as to the Lord, and not unto men;' },
     story: {
       title: 'Bezalel the Master Builder', ref: 'Exodus 31:3 (ESV)',
       panels: [

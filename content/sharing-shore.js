@@ -166,7 +166,7 @@
       countBy100: 'Counting by hundreds', pvRead: 'Reading place-value blocks', pvCount: 'Thousands, hundreds, tens, ones', digitValue: 'Value of a digit', expanded: 'Standard and expanded form',
       add4: 'Adding 4-digit numbers', add4R: 'Adding with renaming', sub4: 'Subtracting 4-digit numbers', subCompare: 'Comparison word problems', perimeterCm: 'Perimeter (metric)', thermoRead: 'Reading a thermometer',
       coordRead: 'Coordinate graphs', mulFact: 'Multiplication facts', add2: '2-digit adding', sub2: '2-digit subtracting', clockTime: 'Telling time', shadedFraction: 'Writing fractions', solidName: 'Naming solid figures' },
-    verse: { ref: '2 Corinthians 9:7', version: 'ESV', text: 'Each one must give as he has decided in his heart, not reluctantly or under compulsion, for God loves a cheerful giver.' },
+    verse: { ref: '2 Corinthians 9:7', version: 'KJV', text: 'Every man according as he purposeth in his heart, so let him give; not grudgingly, or of necessity: for God loveth a cheerful giver.' },
     story: {
       title: 'Everyone Shared', ref: 'Acts 4:34–35 (ESV)',
       panels: [

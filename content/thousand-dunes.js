@@ -191,7 +191,7 @@
       sub4: 'Subtracting 4-digit numbers', sub4R: 'Subtracting with renaming a thousand', subCompare: 'Comparison word problems', perimeterCm: 'Perimeter (metric)', measureCm: 'Measuring in centimeters',
       thermoRead: 'Reading a thermometer', coordRead: 'Coordinate graphs', massUnit: 'Grams or kilograms', perimeter: 'Perimeter', planeName: 'Naming plane figures', solidName: 'Naming solid figures',
       mulFact: 'Multiplication facts', add2: '2-digit adding', sub2: '2-digit subtracting', clockTime: 'Telling time', shadedFraction: 'Writing fractions' },
-    verse: { ref: 'Psalm 139:17–18', version: 'ESV', text: 'How precious to me are your thoughts, O God! How vast is the sum of them! If I would count them, they are more than the sand. I awake, and I am still with you.' },
+    verse: { ref: 'Psalm 139:17–18', version: 'KJV', text: 'How precious also are thy thoughts unto me, O God! how great is the sum of them! If I should count them, they are more in number than the sand: when I awake, I am still with thee.' },
     story: {
       title: 'Count the Stars', ref: 'Genesis 15:5 (ESV)',
       panels: [

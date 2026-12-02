@@ -270,7 +270,7 @@ CONTENT.courses.voyage = CONTENT.courses.voyage || { id: 'voyage', name: 'The La
       { id: 'H0-x3', icon: 'apple', title: 'Snack Counting', shells: 15, text: 'Count out 10 crackers or grapes for a snack. Give 2 to someone you love. How many are left?' },
       { id: 'H0-x4', icon: 'clock', title: 'Clock Watcher', shells: 15, text: 'Ask a parent to tell you when it is an o\'clock time, like 3:00. Look at a clock: where are the short hand and the long hand?' }
     ],
-    verse: { ref: 'Psalm 119:105', version: 'ESV', text: 'Your word is a lamp to my feet and a light to my path.' },
+    verse: { ref: 'Psalm 119:105', version: 'KJV', text: 'Thy word is a lamp unto my feet, and a light unto my path.' },
     story: {
       title: 'The Big Catch', ref: 'Luke 5:4–6 (ESV)',
       panels: [
@@ -310,7 +310,7 @@ CONTENT.courses.voyage = CONTENT.courses.voyage || { id: 'voyage', name: 'The La
       { id: 'H1-x4', icon: 'duck', title: 'Line Up the Toys', shells: 15, text: 'Line up 5 toys. Point and say: first, second, third, fourth, fifth. Ask a parent to call out a place, like "third," and you point to it!' },
       { id: 'H1-x5', icon: 'fish', title: 'Even or Odd Socks', shells: 15, text: 'Count some socks. Put them in pairs. If every sock has a partner, the number is even. If one is left over, it is odd!' }
     ],
-    verse: { ref: 'Psalm 147:4', version: 'ESV', text: 'He determines the number of the stars; he gives to all of them their names.' },
+    verse: { ref: 'Psalm 147:4', version: 'KJV', text: 'He telleth the number of the stars; he calleth them all by their names.' },
     story: {
       title: 'God Counts the Stars', ref: 'Psalm 147:4 (ESV)',
       panels: [
@@ -430,7 +430,7 @@ CONTENT.courses.voyage = CONTENT.courses.voyage || { id: 'voyage', name: 'The La
       { id: 'H2-x4', icon: 'chart', title: 'Family Bar Graph', shells: 20, text: 'Ask your family: dogs, cats, or fish? Stack one block for each answer to make bars. Which bar is tallest? Which is shortest?' },
       { id: 'H2-x5', icon: 'book', title: 'Write 11 to 20', shells: 20, text: 'Get paper and a pencil. Write the numbers 11, 12, 13, 14, 15, 16, 17, 18, 19, 20. Show a parent your best ones!' }
     ],
-    verse: { ref: 'Psalm 90:12', version: 'ESV', text: 'So teach us to number our days that we may get a heart of wisdom.' },
+    verse: { ref: 'Psalm 90:12', version: 'KJV', text: 'So teach us to number our days, that we may apply our hearts unto wisdom.' },
     story: {
       title: 'Jesus Chooses Twelve', ref: 'Mark 3:13–14 (ESV)',
       panels: [
@@ -565,7 +565,7 @@ CONTENT.courses.voyage = CONTENT.courses.voyage || { id: 'voyage', name: 'The La
       { id: 'H3-x4', icon: 'heart', title: 'Share a Snack', shells: 20, text: 'Help make a snack plate to share with your family. Count how many crackers and how many apple slices. Add them up! Who will you share with?' },
       { id: 'H3-x5', icon: 'book', title: 'Draw a Story', shells: 20, text: 'Draw a picture of fish in a basket, then more fish. Write the addition sentence under it. Tell your story to a parent!' }
     ],
-    verse: { ref: 'Hebrews 13:16', version: 'ESV', text: 'Do not neglect to do good and to share what you have, for such sacrifices are pleasing to God.' },
+    verse: { ref: 'Hebrews 13:16', version: 'KJV', text: 'But to do good and to communicate forget not: for with such sacrifices God is well pleased.' },
     story: {
       title: 'The Boy Who Shared', ref: 'John 6:9 (ESV)',
       panels: [

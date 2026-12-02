@@ -248,6 +248,18 @@
     /* Mr. Kofi, the Net Loft: mends the nets and counts the floats by tens */
     kofi: { skin: '#6b4226', hair: '#1a1210', top: '#ff9f1c', bald: true, beard: '#d9d4c6', brow: '#d9d4c6', apron: '#8fd3ff', glasses: true,
       hold: '<path d="M156 214 l40 0 l0 36 l-40 0z" fill="none" stroke="#8d6a3a" stroke-width="3"/><path d="M156 226 h40 M156 238 h40 M168 214 v36 M182 214 v36" stroke="#8d6a3a" stroke-width="2"/><circle cx="196" cy="214" r="6" fill="#e5533d"' + O3 + '/>' },
+    /* Mr. Abe, Coin Corner: the shopkeeper who counts change carefully */
+    abe: { skin: '#e0b48c', hair: '#7a7a7a', top: '#3b8fd9', bald: true, beard: '#9a9a9a', brow: '#7a7a7a', apron: '#2f6b3a', glasses: true,
+      hold: '<circle cx="182" cy="228" r="16" fill="#cfd6dd"' + O3 + '/><text x="182" y="233" text-anchor="middle" font-size="12" font-weight="800" fill="#555">10¢</text>' },
+    /* Coach Lena, Sledding Hill: runs the winter sled races and keeps score */
+    lena: { skin: '#c99872', hair: '#2a1b12', top: '#e5533d', hat: 'scarf', hatCol: '#36b37e', long: true, pants: '#22335e',
+      hold: '<path d="M156 244 h50 q8 0 8 -8" stroke="#8d5730" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M160 236 h40" stroke="#c98a3a" stroke-width="8" stroke-linecap="round"/>' },
+    /* Capitán Nico, Lantern Lagoon: an old sea captain with a white beard */
+    nico: { skin: '#d9a679', hair: '#e8e8e8', top: '#22335e', hat: 'cap', hatCol: '#22335e', beard: '#f2f2f2', brow: '#e8e8e8', pants: '#3a4a6b',
+      hold: '<path d="M170 210 v40" stroke="#8d5730" stroke-width="5"/><path d="M160 214 h20 l-4 -10 h-12z" fill="#ffd23f"' + O3 + '/>' },
+    /* Profesora Sofía, Million Mesa: a bird counter with a notebook */
+    sofia: { skin: '#b9805a', hair: '#3a2416', top: '#b48ef0', hat: 'bun', glasses: true, long: false, pants: '#5b4a8b',
+      hold: '<rect x="160" y="212" width="34" height="42" rx="3" fill="#fff" stroke="' + O + '" stroke-width="3"/><path d="M166 224 h22 M166 232 h22 M166 240 h16" stroke="#9aa1ad" stroke-width="2"/>' },
     /* Baker Hannah, Bakery Row: bakes bread for the harbor and gives some away */
     hannah: { skin: '#f3d2b3', hair: '#e0b04a', top: '#ff8fb1', hat: 'chef', long: true, apron: '#ffffff',
       hold: '<ellipse cx="184" cy="232" rx="24" ry="13" fill="#d99a4e"' + O4 + '/><path d="M170 228 l6 -4 M182 226 l6 -4 M194 228 l6 -4" stroke="#a8692a" stroke-width="3"/>' }

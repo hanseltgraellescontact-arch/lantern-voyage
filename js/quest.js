@@ -903,15 +903,15 @@ var Quest = (function () {
       '<div class="versecard"><div class="versefig">' + Art.keeper(Q.isl.keeper.art, 120) + '</div><div class="grow"><div class="muted">' + U.esc(Q.isl.keeper.name) + ' shares our memory verse</div>' +
       '<h2 style="margin:4px 0">' + v.ref + ' (' + v.version + ')</h2><p class="muted" style="margin:0">Listen, then tap the pieces in order.</p></div></div>' +
       '<div class="verse-line" id="line"></div><div class="tiles">' + order.map(function (i) { return '<button class="tile" data-t="' + i + '">' + U.esc(chunks[i]) + '</button>'; }).join('') + '</div>' +
-      '<div class="feedback" id="fb"></div><div class="qfoot"><button class="iconbtn" id="say">🔊</button><button class="btn small plain" id="show">Show me the verse</button>' + (verseSong() ? '<button class="btn small blue songbtn" id="sing">🎵 Sing it (KJV)</button>' : '') + '<div id="nextArea"></div></div>');
+      '<div class="feedback" id="fb"></div><div class="qfoot"><button class="iconbtn" id="say">🔊</button><button class="btn small plain" id="show">Show me the verse</button>' + (verseSong() ? '<button class="btn small blue songbtn" id="sing">🎵 Sing it</button>' : '') + '<div id="nextArea"></div></div>');
     function sayIt() { Audio2.speak('Here is our memory verse. ' + v.text + ' ' + v.ref.replace(':', ', verse '), { who: KV() }); }
     sayIt();
     U.$('#say', b).onclick = sayIt;
     var sb = U.$('#sing', b);
     if (sb) sb.onclick = function () {
       var el = Audio2.el('song');
-      if (!el.paused && el.src.indexOf(verseSong().file) >= 0) { el.pause(); Audio2.holdMusic(false); sb.textContent = '🎵 Sing it (KJV)'; return; }
-      Audio2.stop(); Audio2.holdMusic(true); el.loop = false; el.src = verseSong().file; el.volume = 1; el.onended = function () { Audio2.holdMusic(false); sb.textContent = '🎵 Sing it (KJV)'; };
+      if (!el.paused && el.src.indexOf(verseSong().file) >= 0) { el.pause(); Audio2.holdMusic(false); sb.textContent = '🎵 Sing it'; return; }
+      Audio2.stop(); Audio2.holdMusic(true); el.loop = false; el.src = verseSong().file; el.volume = 1; el.onended = function () { Audio2.holdMusic(false); sb.textContent = '🎵 Sing it'; };
       var pr = el.play(); if (pr && pr.catch) pr.catch(function () {}); sb.textContent = '⏸ Stop the song';
     };
     U.$('#show', b).onclick = function () { U.$('#fb', b).className = 'feedback'; U.$('#fb', b).textContent = '"' + v.text + '"'; sayIt(); };

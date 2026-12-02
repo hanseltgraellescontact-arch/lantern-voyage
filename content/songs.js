@@ -617,6 +617,188 @@ var SONGS = {
 "(echo) according to his riches in glory by Christ Jesus.",
 "Philippians 4:19"
 ]
+},
+"verse-H6": {
+"title": "Proverbs 3:9",
+"file": "audio/songs/song-verse-H6.mp3",
+"dur": 87.3,
+"lines": [
+"Honour the LORD with thy substance,",
+"(echo) Honour the LORD with thy substance,",
+"and with the firstfruits of all thine increase:",
+"(echo) and with the firstfruits of all thine increase:",
+"Proverbs 3:9",
+"Honour the LORD with thy substance,",
+"(echo) Honour the LORD with thy substance,",
+"and with the firstfruits of all thine increase:",
+"(echo) and with the firstfruits of all thine increase:",
+"Proverbs 3:9",
+"Honour the LORD with thy substance,",
+"(echo) Honour the LORD with thy substance,",
+"and with the firstfruits of all thine increase:",
+"(echo) and with the firstfruits of all thine increase:",
+"Proverbs 3:9"
+]
+},
+"verse-H7": {
+"title": "Psalm 136:1",
+"file": "audio/songs/song-verse-H7.mp3",
+"dur": 87.3,
+"lines": [
+"O give thanks unto the LORD; for he is good:",
+"(echo) O give thanks unto the LORD; for he is good:",
+"for his mercy endureth for ever.",
+"(echo) for his mercy endureth for ever.",
+"Psalm 136:1",
+"O give thanks unto the LORD; for he is good:",
+"(echo) O give thanks unto the LORD; for he is good:",
+"for his mercy endureth for ever.",
+"(echo) for his mercy endureth for ever.",
+"Psalm 136:1",
+"O give thanks unto the LORD; for he is good:",
+"(echo) O give thanks unto the LORD; for he is good:",
+"for his mercy endureth for ever.",
+"(echo) for his mercy endureth for ever.",
+"Psalm 136:1"
+]
+},
+"verse-M1": {
+"title": "Psalm 100:2",
+"file": "audio/songs/song-verse-M1.mp3",
+"dur": 87.3,
+"lines": [
+"Serve the LORD with gladness:",
+"(echo) Serve the LORD with gladness:",
+"come before his presence with singing.",
+"(echo) come before his presence with singing.",
+"Psalm 100:2",
+"Serve the LORD with gladness:",
+"(echo) Serve the LORD with gladness:",
+"come before his presence with singing.",
+"(echo) come before his presence with singing.",
+"Psalm 100:2",
+"Serve the LORD with gladness:",
+"(echo) Serve the LORD with gladness:",
+"come before his presence with singing.",
+"(echo) come before his presence with singing.",
+"Psalm 100:2"
+]
+},
+"verse-M2": {
+"title": "Psalm 147:5",
+"file": "audio/songs/song-verse-M2.mp3",
+"dur": 87.3,
+"lines": [
+"Great is our Lord, and of great power:",
+"(echo) Great is our Lord, and of great power:",
+"his understanding is infinite.",
+"(echo) his understanding is infinite.",
+"Psalm 147:5",
+"Great is our Lord, and of great power:",
+"(echo) Great is our Lord, and of great power:",
+"his understanding is infinite.",
+"(echo) his understanding is infinite.",
+"Psalm 147:5",
+"Great is our Lord, and of great power:",
+"(echo) Great is our Lord, and of great power:",
+"his understanding is infinite.",
+"(echo) his understanding is infinite.",
+"Psalm 147:5"
+]
+},
+"verse-M3": {
+"title": "Galatians 6:10",
+"file": "audio/songs/song-verse-M3.mp3",
+"dur": 109.1,
+"lines": [
+"As we have therefore opportunity,",
+"(echo) As we have therefore opportunity,",
+"let us do good unto all men,",
+"(echo) let us do good unto all men,",
+"especially unto them who are of the household of faith.",
+"(echo) especially unto them who are of the household of faith.",
+"Galatians 6:10",
+"As we have therefore opportunity,",
+"(echo) As we have therefore opportunity,",
+"let us do good unto all men,",
+"(echo) let us do good unto all men,",
+"especially unto them who are of the household of faith.",
+"(echo) especially unto them who are of the household of faith.",
+"Galatians 6:10",
+"As we have therefore opportunity,",
+"(echo) As we have therefore opportunity,",
+"let us do good unto all men,",
+"(echo) let us do good unto all men,",
+"especially unto them who are of the household of faith.",
+"(echo) especially unto them who are of the household of faith.",
+"Galatians 6:10"
+]
+},
+"verse-M4": {
+"title": "Proverbs 27:23",
+"file": "audio/songs/song-verse-M4.mp3",
+"dur": 87.3,
+"lines": [
+"Be thou diligent to know the state of thy flocks,",
+"(echo) Be thou diligent to know the state of thy flocks,",
+"and look well to thy herds.",
+"(echo) and look well to thy herds.",
+"Proverbs 27:23",
+"Be thou diligent to know the state of thy flocks,",
+"(echo) Be thou diligent to know the state of thy flocks,",
+"and look well to thy herds.",
+"(echo) and look well to thy herds.",
+"Proverbs 27:23",
+"Be thou diligent to know the state of thy flocks,",
+"(echo) Be thou diligent to know the state of thy flocks,",
+"and look well to thy herds.",
+"(echo) and look well to thy herds.",
+"Proverbs 27:23"
+]
+},
+"verse-H8": {
+"title": "Ecclesiastes 3:1",
+"file": "audio/songs/song-verse-H8.mp3",
+"dur": 87.3,
+"lines": [
+"To every thing there is a season,",
+"(echo) To every thing there is a season,",
+"and a time to every purpose under the heaven:",
+"(echo) and a time to every purpose under the heaven:",
+"Ecclesiastes 3:1",
+"To every thing there is a season,",
+"(echo) To every thing there is a season,",
+"and a time to every purpose under the heaven:",
+"(echo) and a time to every purpose under the heaven:",
+"Ecclesiastes 3:1",
+"To every thing there is a season,",
+"(echo) To every thing there is a season,",
+"and a time to every purpose under the heaven:",
+"(echo) and a time to every purpose under the heaven:",
+"Ecclesiastes 3:1"
+]
+},
+"verse-H9": {
+"title": "Proverbs 22:9",
+"file": "audio/songs/song-verse-H9.mp3",
+"dur": 87.3,
+"lines": [
+"He that hath a bountiful eye shall be blessed;",
+"(echo) He that hath a bountiful eye shall be blessed;",
+"for he giveth of his bread to the poor.",
+"(echo) for he giveth of his bread to the poor.",
+"Proverbs 22:9",
+"He that hath a bountiful eye shall be blessed;",
+"(echo) He that hath a bountiful eye shall be blessed;",
+"for he giveth of his bread to the poor.",
+"(echo) for he giveth of his bread to the poor.",
+"Proverbs 22:9",
+"He that hath a bountiful eye shall be blessed;",
+"(echo) He that hath a bountiful eye shall be blessed;",
+"for he giveth of his bread to the poor.",
+"(echo) for he giveth of his bread to the poor.",
+"Proverbs 22:9"
+]
 }
 };
 (function () {
@@ -628,6 +810,5 @@ var SONGS = {
     var scene = { songId: sid, show: i >= 0 && v.scenes[i].song[0] && v.scenes[i].song[0].show };
     if (i >= 0) v.scenes[i] = scene; else v.scenes.push(scene);
   });
-  SONGS.verseFor = { P14: 'verse-P14', P15: 'verse-P15', P16: 'verse-P16', P17: 'verse-P17', P18: 'verse-P18', P19: 'verse-P19', P20: 'verse-P20',
-    H0: 'verse-H0', H1: 'verse-H1', H2: 'verse-H2', H3: 'verse-H3', H4: 'verse-H4', H5: 'verse-H5' };
+  SONGS.verseFor = {"P15": "verse-P15", "H1": "verse-H1", "H2": "verse-H2", "H3": "verse-H3", "P14": "verse-P14", "P16": "verse-P16", "P17": "verse-P17", "H0": "verse-H0", "P18": "verse-P18", "P19": "verse-P19", "P20": "verse-P20", "H4": "verse-H4", "H5": "verse-H5", "H6": "verse-H6", "H7": "verse-H7", "M1": "verse-M1", "M2": "verse-M2", "M3": "verse-M3", "M4": "verse-M4", "H8": "verse-H8", "H9": "verse-H9"};
 })();

@@ -19,7 +19,7 @@ var Act = (function () {
       var sx = e.clientX, sy = e.clientY, moved = false;
       el.setPointerCapture(e.pointerId); el.classList.add('lifted');
       if (o.onPick) o.onPick(el);
-      function move(ev) { var dx = ev.clientX - sx, dy = ev.clientY - sy; if (Math.abs(dx) + Math.abs(dy) > 6) moved = true; el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(1.12)'; }
+      function move(ev) { var k = window.__fitScale || 1, dx = (ev.clientX - sx) / k, dy = (ev.clientY - sy) / k; /* the screen may be scaled to fit */ if (Math.abs(dx) + Math.abs(dy) > 6) moved = true; el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(1.12)'; }
       function up(ev) {
         el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
         el.classList.remove('lifted');

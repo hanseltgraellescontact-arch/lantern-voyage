@@ -4,6 +4,33 @@ var App = (function () {
   var current = null;
 
   function register(name, fn) { screens[name] = fn; }
+  /* Fit to screen: on play screens (quests, activities, arcade games) the whole screen is scaled down to fit the window,
+     so a child never has to scroll to reach the number pad or the answers, on a laptop or an iPad. Other screens scroll as before. */
+  var FIT = { quest: 1, game: 1 }, fitBusy = false;
+  function fit() {
+    if (fitBusy) return; fitBusy = true;
+    var app = document.getElementById('app'), sc = app && app.querySelector('.screen');
+    app.style.transform = ''; app.style.width = ''; app.style.height = ''; app.style.minHeight = ''; document.documentElement.classList.remove('fitted'); window.__fitScale = 1;
+    if (sc && FIT[current]) {
+      var vh = window.innerHeight, s = 1;
+      for (var pass = 0; pass < 3; pass++) {
+        var need = sc.scrollHeight;
+        if (need * s <= vh) break;
+        s = Math.max(0.55, Math.min(s, vh / need) - 0.005);
+        app.style.width = (100 / s) + 'vw'; app.style.height = (vh / s) + 'px'; app.style.minHeight = (vh / s) + 'px';
+      }
+      if (s < 1) { app.style.transformOrigin = '0 0'; app.style.transform = 'scale(' + s + ')'; document.documentElement.classList.add('fitted'); window.__fitScale = s; }
+      else { app.style.width = ''; app.style.height = ''; app.style.minHeight = ''; }
+    }
+    fitBusy = false;
+  }
+  var fitT = null;
+  function fitSoon() { if (fitT) return; fitT = requestAnimationFrame(function () { fitT = null; fit(); }); }
+  window.addEventListener('resize', fitSoon);
+  window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
+  try { new MutationObserver(function () { if (!fitBusy && FIT[current]) fitSoon(); }).observe(document.getElementById('app'), { childList: true, subtree: true }); } catch (e) {}
+  window.addEventListener('load', fitSoon);
+
   function go(name, args) {
     var p0 = Store.active(), harbor = !!(p0 && p0.course === 'harbor');
     // one engine, two courses: the harbor course has its own town map and district screens

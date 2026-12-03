@@ -650,3 +650,5 @@ body.g1 input{-webkit-user-select:text;user-select:text}
 @media (max-width:760px){.qhead .pill:nth-of-type(2){display:none}.qhead .steps{display:none}.qhead .skipbtn{margin-left:auto}}
 @media (max-width:700px){.gstep{grid-template-columns:40px 1fr}.gvis{grid-column:1 / -1;max-width:none}}
 .levelmap .stoplbl{pointer-events:none}
+html.fitted,html.fitted body{overflow:hidden}
+.board .visual:empty{display:none}

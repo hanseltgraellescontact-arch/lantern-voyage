@@ -856,7 +856,7 @@ var Quest = (function () {
         return '<button class="choicebtn whybtn" data-o="' + i + '">' + U.esc(ex.options[i]) + '</button>';
       }).join('') + '</div><div class="feedback" id="fb"></div>' +
       '<div class="qfoot"><button class="btn small plain" id="sayo">🔊 Read the choices</button><button class="btn small plain" id="rec">🎤 Say it in your own words (optional)</button><span id="recstat" class="muted"></span><div id="nextArea"></div></div>');
-    Audio2.speak(App.isHarbor() ? [App.parrotName() + ' asks: ' + ex.q].concat([].concat.apply([], order.map(function (i, n) { return n ? ['Or,', ex.options[i]] : [ex.options[i]]; }))) : App.parrotName() + ' asks: ' + ex.q, { who: 'parrot' });
+    Audio2.speak(App.isHarbor() ? [App.parrotName() + ' asks: ' + ex.q].concat([].concat.apply([], order.map(function (i, n) { return n ? ['Or,', ex.options[i]] : [ex.options[i]]; }))) : [App.parrotName() + ' asks.', ex.q], { who: 'parrot' }); // the name is its own sentence, so every recorded parrot name can say it
     U.$('#sayo', b).onclick = function () { Audio2.speak([].concat.apply([], order.map(function (i, n) { return n ? ['Or,', ex.options[i]] : [ex.options[i]]; })), { who: 'parrot' }); };
     U.$$('[data-o]', b).forEach(function (btn) {
       btn.onclick = function () {

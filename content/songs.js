@@ -409,7 +409,7 @@ var SONGS = {
 "verse-P16": {
 "title": "Isaiah 40:12",
 "file": "audio/songs/song-verse-P16.mp3",
-"dur": 152.8,
+"dur": 141.8,
 "lines": [
 "Who hath measured the waters in the hollow of his hand,",
 "(echo) Who hath measured the waters in the hollow of his hand,",
@@ -599,7 +599,7 @@ var SONGS = {
 "verse-H5": {
 "title": "Philippians 4:19",
 "file": "audio/songs/song-verse-H5.mp3",
-"dur": 98.2,
+"dur": 87.3,
 "lines": [
 "But my God shall supply all your need",
 "(echo) But my God shall supply all your need",
@@ -875,7 +875,7 @@ var SONGS = {
 "verse-H10": {
 "title": "Ephesians 4:32",
 "file": "audio/songs/song-verse-H10.mp3",
-"dur": 131.0,
+"dur": 120.0,
 "lines": [
 "And be ye kind one to another, tenderhearted,",
 "(echo) And be ye kind one to another, tenderhearted,",

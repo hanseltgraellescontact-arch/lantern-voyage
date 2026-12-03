@@ -652,3 +652,4 @@ body.g1 input{-webkit-user-select:text;user-select:text}
 .levelmap .stoplbl{pointer-events:none}
 html.fitted,html.fitted body{overflow:hidden}
 .board .visual:empty{display:none}
+.dragit,.sitem.dragit,.citem.dragit,button.dragit{touch-action:none} /* a later "manipulation" rule let the browser scroll instead of drag on touch screens */

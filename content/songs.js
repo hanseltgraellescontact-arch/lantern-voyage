@@ -799,6 +799,106 @@ var SONGS = {
 "(echo) for he giveth of his bread to the poor.",
 "Proverbs 22:9"
 ]
+},
+"verse-M5": {
+"title": "Proverbs 16:3",
+"file": "audio/songs/song-verse-M5.mp3",
+"dur": 87.3,
+"lines": [
+"Commit thy works unto the LORD,",
+"(echo) Commit thy works unto the LORD,",
+"and thy thoughts shall be established.",
+"(echo) and thy thoughts shall be established.",
+"Proverbs 16:3",
+"Commit thy works unto the LORD,",
+"(echo) Commit thy works unto the LORD,",
+"and thy thoughts shall be established.",
+"(echo) and thy thoughts shall be established.",
+"Proverbs 16:3",
+"Commit thy works unto the LORD,",
+"(echo) Commit thy works unto the LORD,",
+"and thy thoughts shall be established.",
+"(echo) and thy thoughts shall be established.",
+"Proverbs 16:3"
+]
+},
+"verse-M6": {
+"title": "Psalm 19:1",
+"file": "audio/songs/song-verse-M6.mp3",
+"dur": 87.3,
+"lines": [
+"The heavens declare the glory of God;",
+"(echo) The heavens declare the glory of God;",
+"and the firmament sheweth his handywork.",
+"(echo) and the firmament sheweth his handywork.",
+"Psalm 19:1",
+"The heavens declare the glory of God;",
+"(echo) The heavens declare the glory of God;",
+"and the firmament sheweth his handywork.",
+"(echo) and the firmament sheweth his handywork.",
+"Psalm 19:1",
+"The heavens declare the glory of God;",
+"(echo) The heavens declare the glory of God;",
+"and the firmament sheweth his handywork.",
+"(echo) and the firmament sheweth his handywork.",
+"Psalm 19:1"
+]
+},
+"verse-M7": {
+"title": "1 Peter 4:10",
+"file": "audio/songs/song-verse-M7.mp3",
+"dur": 109.1,
+"lines": [
+"As every man hath received the gift,",
+"(echo) As every man hath received the gift,",
+"even so minister the same one to another,",
+"(echo) even so minister the same one to another,",
+"as good stewards of the manifold grace of God.",
+"(echo) as good stewards of the manifold grace of God.",
+"1 Peter 4:10",
+"As every man hath received the gift,",
+"(echo) As every man hath received the gift,",
+"even so minister the same one to another,",
+"(echo) even so minister the same one to another,",
+"as good stewards of the manifold grace of God.",
+"(echo) as good stewards of the manifold grace of God.",
+"1 Peter 4:10",
+"As every man hath received the gift,",
+"(echo) As every man hath received the gift,",
+"even so minister the same one to another,",
+"(echo) even so minister the same one to another,",
+"as good stewards of the manifold grace of God.",
+"(echo) as good stewards of the manifold grace of God.",
+"1 Peter 4:10"
+]
+},
+"verse-H10": {
+"title": "Ephesians 4:32",
+"file": "audio/songs/song-verse-H10.mp3",
+"dur": 131.0,
+"lines": [
+"And be ye kind one to another, tenderhearted,",
+"(echo) And be ye kind one to another, tenderhearted,",
+"forgiving one another,",
+"(echo) forgiving one another,",
+"even as God for Christ's sake hath forgiven you.",
+"(echo) even as God for Christ's sake hath forgiven you.",
+"Ephesians 4:32",
+"And be ye kind one to another, tenderhearted,",
+"(echo) And be ye kind one to another, tenderhearted,",
+"forgiving one another,",
+"(echo) forgiving one another,",
+"even as God for Christ's sake hath forgiven you.",
+"(echo) even as God for Christ's sake hath forgiven you.",
+"Ephesians 4:32",
+"And be ye kind one to another, tenderhearted,",
+"(echo) And be ye kind one to another, tenderhearted,",
+"forgiving one another,",
+"(echo) forgiving one another,",
+"even as God for Christ's sake hath forgiven you.",
+"(echo) even as God for Christ's sake hath forgiven you.",
+"Ephesians 4:32"
+]
 }
 };
 (function () {
@@ -810,5 +910,5 @@ var SONGS = {
     var scene = { songId: sid, show: i >= 0 && v.scenes[i].song[0] && v.scenes[i].song[0].show };
     if (i >= 0) v.scenes[i] = scene; else v.scenes.push(scene);
   });
-  SONGS.verseFor = {"P15": "verse-P15", "H1": "verse-H1", "H2": "verse-H2", "H3": "verse-H3", "P14": "verse-P14", "P16": "verse-P16", "P17": "verse-P17", "H0": "verse-H0", "P18": "verse-P18", "P19": "verse-P19", "P20": "verse-P20", "H4": "verse-H4", "H5": "verse-H5", "H6": "verse-H6", "H7": "verse-H7", "M1": "verse-M1", "M2": "verse-M2", "M3": "verse-M3", "M4": "verse-M4", "H8": "verse-H8", "H9": "verse-H9"};
+  SONGS.verseFor = {"P15": "verse-P15", "H1": "verse-H1", "H2": "verse-H2", "H3": "verse-H3", "P14": "verse-P14", "P16": "verse-P16", "P17": "verse-P17", "H0": "verse-H0", "P18": "verse-P18", "P19": "verse-P19", "P20": "verse-P20", "H4": "verse-H4", "H5": "verse-H5", "H6": "verse-H6", "H7": "verse-H7", "M1": "verse-M1", "M2": "verse-M2", "M3": "verse-M3", "M4": "verse-M4", "H8": "verse-H8", "H9": "verse-H9", "M5": "verse-M5", "M6": "verse-M6", "M7": "verse-M7", "H10": "verse-H10"};
 })();

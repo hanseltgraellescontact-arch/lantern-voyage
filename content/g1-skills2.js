@@ -7,9 +7,9 @@
   function NW(n) {
     if (n <= 20) return W[n];
     if (n < 100) return TENS[Math.floor(n / 10)] + (n % 10 ? '-' + W[n % 10] : '');
-    if (n === 100) return 'one hundred';
-    if (n < 1000 && n % 100 === 0) return W[n / 100] + ' hundred';
-    return 'one hundred ' + NW(n - 100);
+    if (n >= 1000) return 'one thousand' + (n > 1000 ? ' ' + NW(n - 1000) : '');
+    var h = Math.floor(n / 100), r = n % 100;
+    return W[h] + ' hundred' + (r ? ' ' + NW(r) : '');
   }
   G1.NW = NW;
   function big(t) { return '<span class="g1num">' + t + '</span>'; }

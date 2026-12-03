@@ -3,7 +3,7 @@
    Harbor Review: warm-up → challenge → memory verse → complete.   Lighthouse Challenge: challenge → complete.
    Lighthouse Check (pretest): short check of every lesson; lessons answered fully right are marked "already known".
    Mastery: 90%+ = 3 stars, 85–89% = 2 stars (both pass), below 85% = re-teach + fresh problems. Two fails flag the quest for a parent.
-   A multiple-choice problem only counts as right when the "How do you know?" part is right too.
+   "How do you know?" follow-ups teach the reason; a wrong reason does not cost the point. A missed quick-review problem does not count against the lesson.
    Every quest ends back on the island: the child must choose to start the next one. */
 var Quest = (function () {
   var Q = null;
@@ -13,7 +13,7 @@ var Quest = (function () {
   function pipTxt(v) { return typeof v === 'number' && v >= 1000 ? v.toLocaleString('en-US') : v; }
   App.register('quest', function (root, args) {
     var p = Store.active(), isl = CONTENT.islands[args.island], q;
-    if (args.quest === 'pretest') q = { id: isl.id + '-pre', num: 0, title: 'Lighthouse Check', kind: 'pretest' };
+    if (args.quest === 'pretest') q = { id: isl.id + '-pre', num: 0, title: W().check, kind: 'pretest' };
     else q = isl.quests.filter(function (x) { return x.id === args.quest; })[0];
     var steps;
     if (args.quest !== 'pretest' && q.kind === 'readiness') steps = ['preIntro', 'challenge', 'preWrap'];
@@ -40,7 +40,7 @@ var Quest = (function () {
   });
 
   /* words and sizes that differ between the two courses */
-  var WORDS = { check: 'Lighthouse Check', challenge: 'Island challenge', boss: 'Lighthouse Challenge', review: 'Harbor Review', back: 'Back to the island', bossWin: 'You relit the lighthouse!', bossBtn: 'See the island come alive!', bossNeed: 'You need 90% to relight the lighthouse.' };
+  var WORDS = { check: 'Lighthouse Check', challenge: 'Island challenge', boss: 'Lighthouse Challenge', review: 'Island Review', back: 'Back to the island', bossWin: 'You relit the lighthouse!', bossBtn: 'See the island come alive!', bossNeed: 'You need 90% to relight the lighthouse.' };
   function W() { var w = App.course().words || {}, o = {}; Object.keys(WORDS).forEach(function (k) { o[k] = w[k] || WORDS[k]; }); return o; }
   function SZ() { var z = App.course().sizes || {}; return { lessonNew: z.lessonNew || 6, lessonReview: z.lessonReview || 4, review: z.review || 12, boss: z.boss || 15, warm: z.warm || 6 }; }
   function useWhy() { return App.course().why !== false; }
@@ -69,10 +69,11 @@ var Quest = (function () {
     Q.root.innerHTML = '<div class="screen titlescreen" style="padding-top:12px">' + (App.isHarbor() ? Art.harborScene() : Art.titleScene()) +
       '<div class="qhead noprint"><button class="iconbtn" data-quit="1" aria-label="Leave quest">✕</button>' +
       '<div class="pill">' + U.esc(Q.isl.name) + (Q.q.num ? ' · Quest ' + Q.q.num : '') + ': ' + U.esc(Q.q.title) + '</div><div class="spacer"></div>' +
-      '<div class="pill">' + STEP_NAMES[Q.steps[Q.i]] + '</div><div class="steps">' + stepsBar + '</div>' + (skipTarget() >= 0 ? '<button class="btn small skipbtn" data-skipto="1">⏭ Skip to practice</button>' : '') + '</div>' +
+      '<div class="pill">' + (Q.steps[Q.i] === 'preIntro' ? W().check : Q.steps[Q.i] === 'challenge' && Q.q.kind === 'lesson' ? W().challenge : STEP_NAMES[Q.steps[Q.i]]) + '</div><div class="steps">' + stepsBar + '</div>' + (skipTarget() >= 0 ? '<button class="btn small skipbtn" data-skipto="1">⏭ Skip to practice</button>' : '') + '</div>' +
       '<div class="stage"><div class="speaker">' + speakerHtml + '<div class="bubble" id="bubble">' + (speakerText || '') + '</div></div>' +
       '<div class="board" id="board">' + boardHtml + '</div></div></div>';
     if (window.__sessClock) window.__sessClock(); // keep the practice clock inside the header
+    try { window.scrollTo(0, 0); } catch (e) {} // each new step starts at the top, so the question is never off screen
     var sk = U.$('[data-skipto]', Q.root);
     if (sk) sk.onclick = function () { // leave the lesson early and go straight to the practice
       var t = skipTarget(); if (t < 0) return;
@@ -124,7 +125,7 @@ var Quest = (function () {
     var prevKey = document.onkeydown;
     function body(k) {
       var g = Help.GUIDES[k];
-      return '<h2 style="margin-top:0">📘 ' + g.title + '</h2>' +
+      return '<h2 style="margin-top:0">📖 ' + g.title + '</h2>' +
         (g.scratch ? '<div class="scratchnote">✏️ Get your scratch paper and pencil. Work it out step by step!</div>' : '') +
         '<div class="guide">' + g.steps.map(function (s, i) {
           return '<div class="gstep"><div class="gnum">' + (i + 1) + '</div><div class="gtext">' + s[0] + '</div><div class="gvis">' + s[1]() + '</div></div>';
@@ -140,7 +141,7 @@ var Quest = (function () {
       function bind() {
         U.$$('[data-video]', o).forEach(function (b) { b.onclick = function () { window.open(b.getAttribute('data-video'), '_blank', 'noopener'); }; });
       }
-      function say() { Audio2.speak(Help.GUIDES[cur].steps.map(function (s) { return s[0]; }).join(' ')); }
+      function say() { Audio2.speak(Help.GUIDES[cur].steps.map(function (s) { return s[0]; }).join(' '), { toggle: true }); }
       bind();
       U.$$('[data-gk]', o).forEach(function (b) {
         b.onclick = function () { cur = b.getAttribute('data-gk'); U.$$('[data-gk]', o).forEach(function (x) { x.classList.toggle('on', x === b); }); U.$('#gbody', o).innerHTML = body(cur); bind(); };
@@ -281,12 +282,12 @@ var Quest = (function () {
     var KEYID = prob.key || prob.skill, KEY = App.isHarbor() && window.G1 && G1.KEYS[KEYID];
     function head() {
       return (mode.header || '') + '<div class="prompt"><button class="iconbtn say" id="say" aria-label="Hear it">🔊</button><div>' + String(prob.prompt).replace(/\b(LESS|MORE|NOT|FEWER|EVERY)\b/g, '<b class="emph">$1</b>') + '</div></div>' +
-        (KEY ? '<div class="conceptkey"><button class="iconbtn" data-key="1" aria-label="Hear the key">🔊</button><div class="keybody"><b>🔑 Key</b>' + KEY.html(prob) + '</div></div>' : '') +
+        (KEY ? '<div class="conceptkey"><button class="iconbtn" data-key="1" aria-label="Hear the key">🔊</button><div class="keybody"><b>🔑 Example</b> <span class="muted" style="font-size:.85em">(different numbers)</span>' + KEY.html(prob) + '</div></div>' : '') +
         '<div class="visual">' + (prob.visual || '') + '</div>';
     }
     function helpRow(extra) {
       return '<div class="qfoot"><div class="row">' +
-        (mode.help ? '<button class="btn small plain" id="guide">📘 Show me how</button>' : '') +
+        (mode.help ? '<button class="btn small plain" id="guide">📖 Show me how</button>' : '') +
         (mode.practice ? '<button class="btn small plain" id="walk">👣 Walk me through it</button>' : '') +
         (mode.practice ? '<button class="btn small plain" id="hint">💡 Hint</button>' : '') +
         '<button class="btn small plain" id="sayc" style="display:none">🔊 Read the choices</button></div>' +
@@ -543,8 +544,11 @@ var Quest = (function () {
             setTimeout(function () { finish(true); }, 800);
           } else {
             b.classList.add('wrong'); b.disabled = true; Audio2.sfx('gentle'); lastErr = 'reasoning';
-            firstTry = false; U.$$('[data-w]', board).forEach(function (x) { x.disabled = true; }); U.$$('[data-w="0"]', board)[0].classList.add('right');
-            wrongFinal('reasoning', 'Good answer, but here is the reason.');
+            U.$$('[data-w]', board).forEach(function (x) { x.disabled = true; }); U.$$('[data-w="0"]', board)[0].classList.add('right'); // the math was right: the point stays
+            var note = 'Your answer was right! Here is the reason: ' + whyQ.options[0];
+            fb.className = 'feedback gentle'; fb.textContent = '💛 ' + note; Audio2.speak(note);
+            U.$('#nextArea', board).innerHTML = '<button class="btn" id="nx">Next →</button>';
+            U.$('#nx', board).onclick = function () { finish(true); };
           }
         };
       });
@@ -583,7 +587,10 @@ var Quest = (function () {
     if (prob.type === 'shade' || prob.type === 'shadeSet') return 'color ' + prob.answer;
     if (prob.type === 'choice') {
       var c = prob.choices.filter(function (x) { return x.value === prob.answer; })[0];
-      return c ? (c.html.indexOf('<svg') >= 0 ? 'the shape with equal parts' : c.html) : prob.answer;
+      return c ? (c.html.indexOf('<svg') >= 0 ? '<span class="anspic">' + c.html.replace(/\sid="[^"]*"/g, '') + '</span>' : c.html) : prob.answer;
+    }
+    if (prob.type === 'multi') {
+      return (prob.choices || []).filter(function (x) { return x.ok; }).map(function (x) { return x.html.indexOf('<svg') >= 0 ? '<span class="anspic">' + x.html + '</span>' : x.html; }).join(' + ');
     }
     return prob.answer;
   }
@@ -706,7 +713,7 @@ var Quest = (function () {
         '<div class="visual" style="min-height:240px">' + s.visual() + '</div>' +
         '<p style="font-size:1.35rem;text-align:center">' + U.esc(s.say) + '</p>' +
         '<div class="qfoot"><button class="btn plain" id="back"' + (k ? '' : ' disabled') + '>← Back</button><button class="iconbtn" id="say">🔊</button>' +
-        '<button class="btn small plain" id="guide">📘 Show me how</button>' +
+        '<button class="btn small plain" id="guide">📖 Show me how</button>' +
         (Q.q.song && window.SONGS && SONGS[Q.q.song] ? '<button class="btn small blue" id="lsong">🎵 Song</button>' : '') +
         '<span class="muted">' + (k + 1) + ' of ' + slides.length + '</span><button class="btn big" id="nx">' + (k < slides.length - 1 ? 'Next →' : 'Let\'s practice!') + '</button></div>');
       Audio2.speak(s.say, { who: KV() });
@@ -737,7 +744,7 @@ var Quest = (function () {
       if (k >= keys.length) { next(); return; }
       var isPip = k === keys.length - 1 && usePip();
       var eased = !!easedAt[k];
-      var b = frame(parrot(), isPip ? 'Uh oh, I tried one by myself. Can you check my work?' : eased ? 'Let\'s try an easier one first.' : 'Let\'s try one together. Tap 📘 or 💡 if you want help!', '');
+      var b = frame(parrot(), isPip ? 'Uh oh, I tried one by myself. Can you check my work?' : eased ? 'Let\'s try an easier one first.' : 'Let\'s try one together. Tap 📖 or 💡 if you want help!', '');
       var prob = gen(keys[k], isPip ? 2 : level), t0 = Date.now();
       if (isPip) pipify(prob);
       solve(b, prob, { practice: true, help: true, video: true, why: true,
@@ -788,19 +795,19 @@ var Quest = (function () {
   }
   function questById(id) { return Q.isl.quests.filter(function (x) { return x.id === id; })[0]; }
   function challenge() {
-    var list = buildSet(), k = 0, right = 0, streakR = 0, streakW = 0, marks = [];
+    var list = buildSet(), k = 0, right = 0, streakR = 0, streakW = 0, marks = [], revMiss = 0; // a missed quick-review problem is not counted against the lesson
     Q.level = 2; Q.byLesson = {};
     var w = W(), titles = { lesson: w.challenge, teach: w.challenge, review: w.review, boss: w.boss, pretest: w.check, readiness: Q.q.title };
     var check = Q.q.kind === 'pretest' || Q.q.kind === 'readiness';
     function header() {
-      var need = Math.ceil(list.length * (Q.q.kind === 'boss' ? 0.9 : 0.85)), rule = check ? RULES.pretest : App.isHarbor() ? RULES.practice : RULES.challenge;
+      var need = Math.ceil((list.length - revMiss) * (Q.q.kind === 'boss' ? 0.9 : 0.85)), rule = check ? RULES.pretest : App.isHarbor() ? RULES.practice : RULES.challenge;
       return '<div class="row" style="justify-content:space-between;margin-bottom:4px"><b>' + titles[Q.q.kind] + '</b><span class="rulelabel">' + rule.label + '</span><div class="progress-pies">' +
-        list.map(function (_, i) { return '<span class="' + (marks[i] === 1 ? 'ok' : marks[i] === 0 ? 'miss' : i === k ? 'cur' : '') + '"></span>'; }).join('') + '</div></div>' +
+        list.map(function (_, i) { return '<span class="' + (marks[i] === 1 ? 'ok' : marks[i] === 0 ? 'miss' : marks[i] === 2 ? 'skip' : i === k ? 'cur' : '') + '"></span>'; }).join('') + '</div></div>' +
         (!check && !(App.isHarbor() && Q.q.kind !== 'boss') ? '<div class="passmeter"><div style="width:' + Math.min(100, Math.round(right / need * 100)) + '%"></div><span>' + right + ' of ' + need + ' needed to light the lantern</span></div>' : '') +
         (list[k] && list[k].review ? '<div class="reviewbadge">🔄 Quick review!</div>' : '');
     }
     function show() {
-      if (k >= list.length) { Q.score = Math.round(right / list.length * 100); Q.total = list.length; Q.right = right; next(); return; }
+      if (k >= list.length) { var tot = Math.max(1, list.length - revMiss); Q.score = Math.round(right / tot * 100); Q.total = tot; Q.right = right; next(); return; }
       var item = list[k], who = Q.q.kind === 'lesson' || Q.q.kind === 'teach' ? keeper() : parrot();
       var prob = gen(item.key, check ? 2 : Q.level);
       if (item.pip) pipify(prob);
@@ -815,7 +822,7 @@ var Quest = (function () {
         Q.miss = Q.miss || {}; Q.seenSkills = Q.seenSkills || {}; Q.seenSkills[prob.skill] = 1;
         if (!ok) Q.miss[prob.skill] = (Q.miss[prob.skill] || 0) + 1;
         if (item.from) { Q.byLesson[item.from] = Q.byLesson[item.from] || { right: 0, total: 0 }; Q.byLesson[item.from].total++; if (ok) Q.byLesson[item.from].right++; }
-        if (ok) { right++; streakR++; streakW = 0; } else { streakW++; streakR = 0; }
+        if (ok) { right++; streakR++; streakW = 0; } else { streakW++; streakR = 0; if (item.review) { revMiss++; marks[k] = 2; } }
         if (check) {
           // Checks stop early when a child is struggling: no reason to push through questions on a topic they haven't learned yet.
           Q.checkMiss = (Q.checkMiss || 0) + (ok ? 0 : 1);
@@ -929,7 +936,7 @@ var Quest = (function () {
             U.$('#nx', b).onclick = next;
             Audio2.speak('You built the whole verse! ' + v.text, { who: KV() });
           }
-        } else { Audio2.sfx('gentle'); t.classList.add('shake'); setTimeout(function () { t.classList.remove('shake'); }, 300); }
+        } else { Audio2.sfx('gentle'); t.classList.add('shake'); setTimeout(function () { t.classList.remove('shake'); }, 300); var f0 = U.$('#fb', b); if (f0) { f0.className = 'feedback gentle'; f0.textContent = 'Not that one yet. Which words come next?'; } }
       };
     });
   }

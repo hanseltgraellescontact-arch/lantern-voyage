@@ -134,6 +134,7 @@ var Harbor = (function () {
         '<path d="M' + a[0] + ' ' + (a[1] + 12) + ' L' + b[0] + ' ' + (b[1] + 12) + '" stroke="#8a5a2b" stroke-width="2" stroke-dasharray="3 14"/>';
     }
     var num = 0;
+    var lbls = '';
     list.forEach(function (s, idx) {
       var pos = stopPos(idx), kind = s.pre ? 'pre' : s.q.kind;
       var g = '<g class="stop' + (s.open ? '' : ' locked') + (s.current ? ' current' : '') + '" data-stop="' + idx + '" transform="translate(' + pos[0] + ',' + pos[1] + ')">';
@@ -147,16 +148,16 @@ var Harbor = (function () {
       if (!s.open) g += '<g transform="translate(0,-24)"><rect x="-11" y="-4" width="22" height="18" rx="4" fill="#8a8f99" stroke="' + O + '" stroke-width="2.5"/><path d="M-6 -4 v-6 a6 6 0 0 1 12 0 v6" fill="none" stroke="' + O + '" stroke-width="3"/></g>';
       if (s.qs && (s.qs.done || s.qs.attempts) && kind !== 'readiness') g += '<g transform="translate(0,46)">' + [0, 1, 2].map(function (k) { return Art.star((k - 1) * 22, 0, 10, k < s.qs.stars ? '#ffc23c' : '#e2e2e2', true); }).join('') + '</g>';
       if (s.qs && s.qs.pretested) g += '<text y="80" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" stroke="#2f7d3a" stroke-width="4" paint-order="stroke">ready!</text>';
-      g += stopLabel(s.pre ? W('check') : s.q.title, s.qs && s.qs.pretested ? 100 : 76);
+      lbls += '<g transform="translate(' + pos[0] + ',' + pos[1] + ')" style="pointer-events:none">' + stopLabel(s.pre ? W('check') : s.q.title, s.qs && s.qs.pretested ? 100 : 76) + '</g>'; // names drawn last, on top
       svg += g + '</g>';
     });
-    return svg + '</svg>';
+    return svg + lbls + '</svg>';
   }
   function W(k) { return C().words[k]; }
   /* stop names wrap onto two short lines so neighbors never overlap */
   function stopLabel(t, y) {
     var words = String(t).split(' '), lines = [''];
-    words.forEach(function (w) { var cur = lines[lines.length - 1]; if (cur && (cur + ' ' + w).length > 12) lines.push(w); else lines[lines.length - 1] = cur ? cur + ' ' + w : w; });
+    words.forEach(function (w) { var cur = lines[lines.length - 1]; if (cur && (cur + ' ' + w).length > 16) lines.push(w); else lines[lines.length - 1] = cur ? cur + ' ' + w : w; });
     return '<text class="stoplbl dock" y="' + y + '" text-anchor="middle">' + lines.slice(0, 3).map(function (l, i) { return '<tspan x="0" dy="' + (i ? 18 : 0) + '">' + U.esc(l) + '</tspan>'; }).join('') + '</text>';
   }
 

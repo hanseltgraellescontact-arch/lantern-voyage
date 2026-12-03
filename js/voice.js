@@ -27,8 +27,8 @@ var Voice = (function () {
     // 4-digit numbers written with a comma are read as "4 thousand 725" (built from recorded number clips)
     t = t.replace(/\b(\d{1,3}),(\d{3})\b/g, function (m, a, b) { return a + ' thousand' + (+b ? ' ' + (+b) : ''); });
     t = t.replace(/(\d+):(\d\d)/g, function (m, h, mm) { return h + (mm === '00' ? " o'clock" : ' ' + (mm[0] === '0' ? 'oh ' + +mm : +mm)); });
-    t = t.replace(/(\d+)\s*%/g, '$1 percent').replace(/×/g, ' times ').replace(/−/g, ' minus ').replace(/\s\+\s|\+/g, ' plus ').replace(/=/g, ' equals ')
-      .replace(/…/g, '...').replace(/\s[—–]\s|[—–]/g, ', ').replace(/&/g, ' and ').replace(/[🦜💡📘👣✏️🎬🔊✝⚓🏮🧭🧺💛🤔✔✘✓]/g, '');
+    t = t.replace(/(\d+)\s*%/g, '$1 percent').replace(/×/g, ' times ').replace(/÷/g, ' divided by ').replace(/−/g, ' minus ').replace(/\s\+\s|\+/g, ' plus ').replace(/=/g, ' equals ')
+      .replace(/…/g, '...').replace(/\s[—–]\s|[—–]/g, ', ').replace(/&/g, ' and ').replace(/[🦜💡📘📖👣✏️🎬🔊✝⚓🏮🧭🧺💛🤔✔✘✓]/g, '');
     if (p && !p.preview) {
       if (p.name) t = t.replace(new RegExp('Captain ' + esc(p.name) + '\\b', 'g'), 'Captain').replace(new RegExp('\\b' + esc(p.name) + '\\b', 'g'), 'Captain');
     }

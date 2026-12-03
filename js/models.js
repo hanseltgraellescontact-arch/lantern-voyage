@@ -226,10 +226,10 @@ var Models = (function () {
   }
   /* coins */
   var COINS = { penny: { c: 1, col: '#c9773b', r: 22, label: '1¢' }, nickel: { c: 5, col: '#b8c0c8', r: 26, label: '5¢' }, dime: { c: 10, col: '#d6dbe0', r: 20, label: '10¢' }, quarter: { c: 25, col: '#c6ccd2', r: 29, label: '25¢' } };
-  function coin(name, size) {
+  function coin(name, size, plain) { // plain: no value printed, for "which coin is this?" questions
     var k = COINS[name], s = size || 80;
     return '<svg viewBox="0 0 64 64" width="' + s * k.r / 26 + '" height="' + s * k.r / 26 + '"><circle cx="32" cy="32" r="29" fill="' + k.col + '" stroke="' + OLc + '" stroke-width="3"/>' +
-      '<circle cx="32" cy="32" r="22" fill="none" stroke="' + shadeC(k.col) + '" stroke-width="2"/><text x="32" y="38" text-anchor="middle" font-size="16" font-weight="800" fill="' + OLc + '">' + k.label + '</text></svg>';
+      '<circle cx="32" cy="32" r="22" fill="none" stroke="' + shadeC(k.col) + '" stroke-width="2"/><text x="32" y="38" text-anchor="middle" font-size="16" font-weight="800" fill="' + OLc + '">' + (plain ? '' : k.label) + '</text>' + (plain ? '<circle cx="32" cy="32" r="9" fill="none" stroke="' + shadeC(k.col) + '" stroke-width="2"/>' : '') + '</svg>';
   }
   function shadeC(h) { var n = parseInt(h.slice(1), 16), r = (n >> 16) * .75, g = ((n >> 8) & 255) * .75, b = (n & 255) * .75; return 'rgb(' + (r | 0) + ',' + (g | 0) + ',' + (b | 0) + ')'; }
   /* bundles of ten sticks plus loose ones */

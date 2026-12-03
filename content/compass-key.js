@@ -283,7 +283,7 @@
       { id: 'P20-5', num: 5, lesson: 180, title: 'Compass Review', kind: 'review', mastered: ['Remember everything from Compass Key', 'Build the memory verse, 1 Corinthians 14:40'],
         objectives: ['Recall concepts and terms from Chapter 20'],
         mix: ['followCode', 'writeCode', 'countSteps', 'binNumber', 'binLetter', 'binWord', 'algoOrder', 'debug', 'loop', 'conditional', 'findLoop'],
-        worldview: 'All things should be done decently and in order. God is a God of order, not confusion.' },
+        worldview: 'Let all things be done decently and in order. God is a God of order, not confusion.' },
       { id: 'P20-6', num: 6, lesson: 180, title: 'Lighthouse Challenge', kind: 'boss', mastered: ['Show what you know about coding', 'Relight the last lighthouse of the Home Waters!'],
         objectives: ['Demonstrate knowledge of Chapter 20'],
         mix: ['followCode', 'writeCode', 'countSteps', 'binNumber', 'binLetter', 'binWord', 'algoOrder', 'debug', 'loop', 'conditional', 'findLoop'],

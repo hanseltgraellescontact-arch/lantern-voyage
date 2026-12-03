@@ -97,15 +97,18 @@ var World = (function () {
       if (built) { var nq = nextQuest(p, isl); badge = st && st.lit ? '✓' : (nq ? nq.num : ''); }
       svg += Art.mapIsland({ id: i.id, name: i.name, kind: i.kind, x: i.x, y: i.y, lit: st && st.lit, locked: !built, badge: badge });
     });
-    svg += '<g id="mapship" style="transition:transform 1.4s ease-in-out" transform="translate(' + (at.x - 150) + ',' + (at.y + 20) + ')"><g class="bob">' +
+    // the ship sails under the islands, so it never hides an island's name
+    var shipG = '<g id="mapship" style="transition:transform .85s ease-in-out" transform="translate(' + (at.x - 150) + ',' + (at.y + 20) + ')"><g class="bob">' +
       Art.ship(p.ship, 140).replace(/<svg[^>]*>/, '<svg x="0" y="0" width="140" height="100" viewBox="0 0 280 200">') + '</g></g>';
+    var firstIsl = svg.indexOf('<g class="map-island');
+    svg = firstIsl >= 0 ? svg.slice(0, firstIsl) + shipG + svg.slice(firstIsl) : svg + shipG;
     svg += '<g transform="translate(1080,600)"><circle r="44" fill="#fff" opacity=".85"/><path d="M0 -36 l8 30 l-8 6 l-8 -6z" fill="#e5533d"/><path d="M0 36 l8 -30 l-8 -6 l-8 6z" fill="#22335e"/><text y="-48" text-anchor="middle" font-weight="800" fill="#fff">N</text></g>';
     svg += '</svg>';
     var nav = seas.length > 1 ? '<div class="seanav">' + (si > 0 ? '<button class="btn small plain" id="seaprev">◀ ' + U.esc(seas[si - 1].name) + '</button>' : '<span></span>') +
       (si < seas.length - 1 ? '<button class="btn small' + (seaOpen(si + 1) ? ' blue' : ' plain') + '" id="seanext">' + U.esc(seas[si + 1].name) + (seaOpen(si + 1) ? ' ▶' : ' 🔒') + '</button>' : '<span></span>') + '</div>' : '';
     root.innerHTML = '<div class="screen sea" style="padding-top:12px">' + hud(p) + nav + '<div class="mapwrap">' + svg + '</div>' +
       '<div class="hud" style="position:static;justify-content:center">' + Art.parrot(70) +
-      '<div class="speaker"><div class="bubble">Tap an island to sail there! The islands in the fog are still ahead of us.</div></div></div></div>';
+      '<div class="speaker"><div class="bubble">Tap an island to sail there! Light each lighthouse to open the next island.</div></div></div></div>';
     bindHud(root);
     var sp = U.$('#seaprev', root), sn = U.$('#seanext', root);
     if (sp) sp.onclick = function () { p.seaIdx = si - 1; Store.save(); Audio2.sfx('whoosh'); App.go('map'); };
@@ -132,7 +135,7 @@ var World = (function () {
         ship.setAttribute('transform', 'translate(' + (info.x - 150) + ',' + (info.y + 20) + ')');
         Audio2.sfx('whoosh');
         p.lastIsland = id; Store.save();
-        setTimeout(function () { App.go('island', { id: id }); }, shipAt === id ? 200 : 1400);
+        setTimeout(function () { App.go('island', { id: id }); }, shipAt === id ? 150 : 900);
       };
     });
     if (!p.mapHintSeen) { Audio2.speak('Ahoy, Captain! This is the map of the Home Waters. Tap Slice Isle to sail there.', { who: 'parrot' }); p.mapHintSeen = true; Store.save(); }
@@ -172,6 +175,7 @@ var World = (function () {
         svg += '<ellipse cx="' + x + '" cy="' + (y + 10) + '" rx="13" ry="7" fill="' + (done ? '#f4d58d' : '#c8b48a') + '" stroke="' + O + '" stroke-width="2.5"/>';
       }
     }
+    var lbls = '';
     SP.forEach(function (pos, idx) {
       var s = stopState(p, isl, idx), isBoss = idx === SP.length - 1, isReview = idx === SP.length - 2;
       var g = '<g class="stop' + (s.open ? '' : ' locked') + (s.current ? ' current' : '') + '" data-stop="' + idx + '" transform="translate(' + pos[0] + ',' + pos[1] + ')">';
@@ -187,14 +191,14 @@ var World = (function () {
       if (!s.open) g += '<g transform="translate(0,-30)"><rect x="-11" y="-4" width="22" height="18" rx="4" fill="#8a8f99" stroke="' + O + '" stroke-width="2.5"/><path d="M-6 -4 v-6 a6 6 0 0 1 12 0 v6" fill="none" stroke="' + O + '" stroke-width="3"/></g>';
       if (s.qs && (s.qs.done || s.qs.attempts)) g += '<g transform="translate(0,40)">' + [0, 1, 2].map(function (k) { return Art.star((k - 1) * 22, 0, 10, k < s.qs.stars ? '#ffc23c' : '#e2e2e2', true); }).join('') + '</g>';
       var name = idx === 0 ? 'Lighthouse Check' : s.q.title;
-      g += '<text class="stoplbl" y="' + (s.qs && (s.qs.done || s.qs.attempts) ? 70 : 52) + '" text-anchor="middle">' + U.esc(name) + '</text>';
+      lbls += '<text class="stoplbl" x="' + pos[0] + '" y="' + (pos[1] + (s.qs && (s.qs.done || s.qs.attempts) ? 70 : 52)) + '" text-anchor="middle">' + U.esc(name) + '</text>'; // drawn last, so nothing covers a name
       svg += g + '</g>';
     });
     // the ship waits next to the current stop
     var cur = 0; stopsFor(isl).forEach(function (pos, idx) { if (stopState(p, isl, idx).current) cur = idx; });
     var sp = stopsFor(isl)[cur];
-    svg += '<g transform="translate(' + (sp[0] - 120) + ',' + (sp[1] - 30) + ')"><g class="bob">' + Art.ship(p.ship, 110).replace(/<svg[^>]*>/, '<svg x="0" y="0" width="110" height="80" viewBox="0 0 280 200">') + '</g></g>';
-    return svg + '</svg>';
+    svg += '<g transform="translate(' + (sp[0] - 140) + ',' + (sp[1] - 70) + ')"><g class="bob">' + Art.ship(p.ship, 110).replace(/<svg[^>]*>/, '<svg x="0" y="0" width="110" height="80" viewBox="0 0 280 200">') + '</g></g>';
+    return svg + lbls + '</svg>';
   }
 
   function canStartQuest(p) {

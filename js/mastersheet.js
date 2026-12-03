@@ -4,7 +4,7 @@
    so these are the same kinds of problems at the same level, not the exact ones the child will see. */
 var MasterSheet = (function () {
   var ACT = { sentence: 'Build a number sentence', sequence: 'Put things in order', catch: 'Catch and count', trace: 'Trace numbers', sort: 'Sort into groups', tenframe: 'Fill a ten frame',
-    join: 'Join two groups', takeaway: 'Take some away', lineup: 'Line up in order', match: 'Match pairs', pairs: 'Find the pairs', pattern: 'Finish the pattern', clock: 'Set the clock hands' };
+    join: 'Join two groups', takeaway: 'Take some away', lineup: 'Line up in order', match: 'Match pairs', pairs: 'Find the pairs', pattern: 'Finish the pattern', clock: 'Set the clock hands', fairshare: 'Share fairly on plates', steps: 'Follow arrow steps (coding)' };
   var KIND = { lesson: 'Lesson', teach: 'Review lesson', review: 'Chapter review', boss: 'Chapter test (Lighthouse Challenge)', readiness: 'Readiness check' };
   function esc(s) { return U.esc(String(s == null ? '' : s)); }
   function num(v) { return typeof v === 'number' && v >= 1000 ? v.toLocaleString('en-US') : v; }

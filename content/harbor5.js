@@ -111,7 +111,7 @@
           { say: 'Welcome to the Ice Pond! Nine children are skating. Two go home for cocoa. Count back: eight, seven. Seven are left!', visual: function () { return Art.keeper('grace', 110) + Models.numberLine(0, 12, { mark: 9 }); } },
           { say: 'If nobody leaves, we take away zero. Nine minus zero is still nine.', visual: function () { return big('9 − 0 = 9'); } }
         ],
-        play: [function () { return { type: 'takeaway', a: R(6, 12), b: R(1, 3) }; }],
+        play: [function () { return { type: 'takeaway', a: R(6, 12), b: R(1, 3) }; }, function () { return { type: 'takeaway', a: R(8, 12), b: R(1, 3) }; }],
         practice: ['countBack', 'allNone', 'countBack'], today: ['countBack', 'allNone', 'countBack', 'story', 'countBack', 'allNone'], review: ['add12', 'frac'],
         explain: { q: 'How do you find 10 − 2 quickly?', options: ['Start at 10 and count back 2: 9, 8.', 'Count up from 2.', 'Add 10 and 2.'], answer: 0 },
         worldview: 'Subtraction helps us notice what is missing, like the shepherd who noticed one lost sheep.' },
@@ -121,7 +121,7 @@
           { say: 'Eight fish under the ice. All eight swim away. Eight minus eight is zero!', visual: function () { return Models.row(8, 'fish', '#3b8fd9', 8, 380) + big('8 − 8 = 0'); } },
           { say: 'If seven swim away, one is left. Eight minus seven is one. That is subtracting nearly all.', visual: function () { return Models.row(8, 'fish', '#3b8fd9', 7, 380) + big('8 − 7 = 1'); } }
         ],
-        play: [function () { var a = R(5, 12); return { type: 'takeaway', a: a, b: a - 1 }; }],
+        play: [function () { var a = R(5, 12); return { type: 'takeaway', a: a, b: a - 1 }; }, function () { var a = R(4, 12); return { type: 'takeaway', a: a, b: a }; }],
         practice: ['allNone', 'allNone', 'countBack'], today: ['allNone', 'countBack', 'allNone', 'story', 'allNone', 'countBack'], review: ['doubles', 'half'],
         explain: { q: 'What is 11 − 10?', options: ['1, because nearly all were taken.', '0', '11'], answer: 0 },
         worldview: 'Even when almost everything is gone, God is still with us.' },
@@ -131,7 +131,7 @@
           { say: 'Seven ducks and four geese. How many more ducks? Match them up. Three ducks are left over. Three more!', visual: function () { return big('7 − 4 = 3'); } },
           { say: 'Doubles help subtract. Six plus six is twelve, so twelve minus six is six!', visual: function () { return Models.domino(6, 6, 100, true) + big('12 − 6 = 6'); } }
         ],
-        play: [function () { return { type: 'takeaway', a: R(6, 12), b: R(2, 5) }; }],
+        play: [function () { return { type: 'takeaway', a: R(6, 12), b: R(2, 5) }; }, function () { return { type: 'join', a: R(2, 6), b: R(2, 5) }; }],
         practice: ['compare', 'doubleSub', 'compare'], today: ['compare', 'doubleSub', 'compare', 'doubleSub', 'story', 'countBack'], review: ['allNone', 'add12'],
         explain: { q: 'Ann has 9 mittens. Tom has 5. How do you find how many more Ann has?', options: ['Subtract: 9 − 5.', 'Add: 9 + 5.', 'Count only Tom\'s.'], answer: 0 },
         worldview: 'Sharing what we have more of is a kind thing to do.' },
@@ -141,7 +141,7 @@
           { say: 'A full ten-frame has ten. Take away three, and seven are left. Ten minus three is seven.', visual: function () { return Models.tenFrame(7, 'duck') + big('10 − 3 = 7'); } },
           { say: 'Four plus what makes nine? Count on from four: five, six, seven, eight, nine. Five!', visual: function () { return big('4 + ? = 9 → 5'); } }
         ],
-        play: [function () { return { type: 'tenframe', mode: 'ten', fill: R(3, 8), kind: 'duck', n: 10 }; }],
+        play: [function () { return { type: 'tenframe', mode: 'ten', fill: R(3, 8), kind: 'duck', n: 10 }; }, function () { return { type: 'takeaway', a: 10, b: R(2, 8) }; }],
         practice: ['from10', 'missing', 'from10'], today: ['from10', 'missing', 'from10', 'missing', 'story', 'compare'], review: ['doubleSub', 'frac'],
         explain: { q: 'How can adding help you find 10 − 4?', options: ['4 + 6 = 10, so 10 − 4 = 6.', '10 + 4 = 14.', 'It cannot help.'], answer: 0 },
         worldview: 'Adding and taking away go together, like friends who help each other.' },
@@ -151,7 +151,7 @@
           { say: 'Three, five, and eight are a family. Three plus five is eight. Five plus three is eight.', visual: function () { return big('3 + 5 = 8 · 5 + 3 = 8'); } },
           { say: 'Eight minus three is five. Eight minus five is three. Four facts in one family!', visual: function () { return big('8 − 3 = 5 · 8 − 5 = 3'); } }
         ],
-        play: [function () { return { type: 'join', a: R(2, 5), b: R(2, 5) }; }],
+        play: [function () { return { type: 'join', a: R(2, 5), b: R(2, 5) }; }, function () { var a = R(7, 12); return { type: 'takeaway', a: a, b: R(2, 5) }; }],
         practice: ['fam10', 'missing', 'fam10'], today: ['fam10', 'missing', 'fam10', 'from10', 'fam10', 'story'], review: ['compare', 'half'],
         explain: { q: 'Which fact belongs with 2 + 7 = 9?', options: ['9 − 7 = 2', '7 − 2 = 5', '9 + 2 = 11'], answer: 0 },
         worldview: 'God puts us in families to love and help each other.' },
@@ -161,7 +161,7 @@
           { say: 'Eleven has families too: four and seven, five and six, three and eight, two and nine.', visual: function () { return big('4+7 · 5+6 · 3+8 · 2+9 = 11'); } },
           { say: 'Eleven minus seven is four, because four plus seven is eleven.', visual: function () { return big('11 − 7 = 4'); } }
         ],
-        play: [function () { return { type: 'takeaway', a: 11, b: R(2, 9) }; }],
+        play: [function () { return { type: 'takeaway', a: 11, b: R(2, 9) }; }, function () { return { type: 'join', a: R(3, 6), b: R(3, 5) }; }],
         practice: ['fam11', 'missing', 'fam11'], today: ['fam11', 'missing', 'fam11', 'story', 'fam11', 'countBack'], review: ['fam10', 'doubles'],
         explain: { q: 'If 5 + 6 = 11, what is 11 − 6?', options: ['5', '6', '17'], answer: 0 },
         worldview: 'Be kind to one another, as God is kind to us.' },
@@ -171,7 +171,7 @@
           { say: 'Twelve: five and seven, four and eight, three and nine, six and six.', visual: function () { return big('5+7 · 4+8 · 3+9 · 6+6 = 12'); } },
           { say: 'Grace had twelve cups of cocoa. She gave five to cold children. Seven are left. Giving away is kind!', visual: function () { return big('12 − 5 = 7') + '<span style="font-size:2.4rem">☕❤️</span>'; } }
         ],
-        play: [function () { return { type: 'takeaway', a: 12, b: R(2, 9) }; }],
+        play: [function () { return { type: 'takeaway', a: 12, b: R(2, 9) }; }, function () { return { type: 'takeaway', a: R(9, 12), b: R(3, 8) }; }],
         practice: ['fam12', 'missing', 'story'], today: ['fam12', 'missing', 'story', 'fam12', 'compare', 'from10'], review: ['fam11', 'add12'],
         explain: { q: 'How can subtraction teach us to be kind?', options: ['When we give some away, others are blessed.', 'It cannot.', 'We should keep everything.'], answer: 0 },
         worldview: 'Giving away what we have is a way to be kind and tenderhearted.' },

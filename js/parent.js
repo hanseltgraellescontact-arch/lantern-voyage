@@ -91,7 +91,7 @@ var Parent = (function () {
     if (hb) html += readinessReport(p);
     Object.keys(CONTENT.islands).filter(function (id) { return (CONTENT.islands[id].course || 'voyage') === (p.course || 'voyage'); }).forEach(function (id) {
       var isl = CONTENT.islands[id];
-      html += '<h3>' + isl.name + ' <span class="muted" style="font-size:.85rem">' + isl.bju + '</span>' + (Store.islandState(p, id).lit ? ' 🏮 lit' : '') + ' <button class="btn small noprint" data-master="' + id + '" title="Every lesson in this chapter, with all questions and answers">📘 Chapter master sheet</button></h3>';
+      html += '<h3>' + isl.name + ' <span class="muted" style="font-size:.85rem">' + isl.bju + '</span>' + (Store.islandState(p, id).lit ? ' 🏮 lit' : '') + ' <button class="btn small noprint" data-master="' + id + '" title="Every lesson in this chapter, with all questions and answers">📖 Chapter master sheet</button></h3>';
       html += '<p class="muted" style="margin:2px 0 6px">Stars: ★★★ = 90%+ · ★★ = 85–89% (passed) · "not yet" = tried but under 85%. Lighthouse Challenge needs 90%. Mastery of skills is tracked separately below.</p>';
       html += '<table class="grid"><tr><th>#</th><th>Quest</th><th>BJU lesson</th><th>Stars</th><th>Best</th><th>Last</th><th>Tries</th><th class="noprint">Actions</th></tr>';
       isl.quests.forEach(function (q) {

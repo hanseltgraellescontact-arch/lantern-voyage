@@ -11,7 +11,7 @@
   }
   function coinRow(list, size) { return '<div class="g1row" style="flex-wrap:wrap;justify-content:center">' + list.map(function (k) { return '<span class="g1item">' + Models.coin(k, size || 48) + '</span>'; }).join('') + '</div>'; }
   function rep(k, n) { var a = []; for (var i = 0; i < n; i++) a.push(k); return a; }
-  var TOYS = [['a toy boat', '🚤'], ['a kite', '🪁'], ['a ball', '⚽'], ['a book', '📘'], ['a yo-yo', '🪀'], ['an apple', '🍎'], ['a pencil', '✏️']];
+  var TOYS = [['a toy boat', '🚤'], ['a kite', '🪁'], ['a ball', '⚽'], ['a book', '📖'], ['a yo-yo', '🪀'], ['an apple', '🍎'], ['a pencil', '✏️']];
   G1.coinRow = coinRow;
 
   /* ---------- chapter 6: counting coins ---------- */
@@ -40,7 +40,7 @@
   };
   S.coinValue3 = function (o, l) {
     var k = P(['penny', 'nickel', 'dime']), c = Models.COINS[k].c;
-    return { readOut: true, skill: 'coinValue3', type: 'choice', data: { k: k }, prompt: 'A ' + k.toUpperCase() + ' is worth how many cents?', say: 'A ' + k + ' is worth how many cents?', visual: Models.coin(k, 110),
+    return { readOut: true, skill: 'coinValue3', type: 'choice', data: { k: k }, prompt: 'A ' + k.toUpperCase() + ' is worth how many cents?', say: 'A ' + k + ' is worth how many cents?', visual: Models.coin(k, 110, true),
       choices: [1, 5, 10].map(function (x) { return { html: big(x + '¢'), value: String(x), err: x === c ? null : 'coin-value', say: cents(x) }; }), answer: String(c), key: 'countCoins',
       hints: ['Penny 1¢. Nickel 5¢. Dime 10¢.', 'The dime is the smallest coin, but it is worth the most of these three!'], explain: 'A ' + k + ' is worth ' + cents(c) + '.' };
   };

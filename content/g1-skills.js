@@ -123,7 +123,7 @@ var G1 = (function () {
   /* ---------- money, time, calendar, measurement, shares, graphs (K5 review) ---------- */
   S.coinName = function (o, l) { var names = ['penny', 'nickel', 'dime', 'quarter'], k = P(l === 1 ? ['penny', 'dime'] : names), opts = U.shuffle([k].concat(U.shuffle(names.filter(function (x) { return x !== k; })).slice(0, 2)));
     return { skill: 'coinName', type: 'choice', big: true, data: { k: k }, prompt: 'Tap the ' + k.toUpperCase() + '.', say: 'Tap the ' + k + '.', visual: '',
-      choices: opts.map(function (x) { return { html: Models.coin(x, 80), value: x, err: x === k ? null : 'coin-name', say: x }; }), answer: k,
+      choices: opts.map(function (x) { return { html: Models.coin(x, 80, true), value: x, err: x === k ? null : 'coin-name', say: x }; }), answer: k,
       hints: ['A penny is brown. A dime is the smallest coin. A quarter is the biggest.'], explain: 'This coin is a ' + k + ', worth ' + Models.COINS[k].c + ' cents.' }; };
   S.coinValue = function (o, l) { var k = P(['penny', 'nickel', 'dime', 'quarter']), c = Models.COINS[k].c;
     return { readOut: true, skill: 'coinValue', type: 'choice', data: { k: k }, prompt: 'A ' + k + ' is worth how many cents?', say: 'A ' + k + ' is worth how many cents?', visual: Models.coin(k, 110),

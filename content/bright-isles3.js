@@ -410,7 +410,7 @@
         slides: [
           { say: 'Any number divided by one is itself. Seven divided by one is seven.', visual: function () { return B('7 ÷ 1 = 7'); } },
           { say: 'Zero divided by any number is zero. If there is nothing to share, everyone gets nothing.', visual: function () { return B('0 ÷ 4 = 0'); } },
-          { say: 'Share fifteen books with five families. Each family gets three. Check: three times five is fifteen!', visual: function () { return groupsPic(5, 3, ['📘', 'books']) + B('15 ÷ 5 = 3 ✓ 3 × 5 = 15'); } }
+          { say: 'Share fifteen books with five families. Each family gets three. Check: three times five is fifteen!', visual: function () { return groupsPic(5, 3, ['📖', 'books']) + B('15 ÷ 5 = 3 ✓ 3 × 5 = 15'); } }
         ], practice: ['div0', 'checkDiv', 'shareEach'], today: ['div0', 'checkDiv', 'shareEach', 'div1to5', 'divWordF'], review: ['div3f', 'missingFactorN'],
         explain: { q: 'Why should we share fairly?', options: ['Because we love others as God loves us.', 'So we can keep the most.', 'It does not matter.'], answer: 0 },
         worldview: 'As every one has received a gift, use it to serve one another.' }),

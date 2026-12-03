@@ -111,7 +111,7 @@ h1,h2,h3{margin:.2em 0 .4em;line-height:1.15}
 .qfoot{display:flex;justify-content:space-between;align-items:center;margin-top:14px;gap:10px;flex-wrap:wrap}
 .progress-pies{display:flex;gap:4px;flex-wrap:wrap}
 .progress-pies span{width:22px;height:22px;border-radius:50%;background:#eadfc4}
-.progress-pies span.ok{background:var(--sun)}
+.progress-pies span.ok{background:var(--sun)}.progress-pies span.skip{background:#cfc6b0;opacity:.5}
 .progress-pies span.miss{background:#f3c9a1}
 .progress-pies span.cur{outline:3px solid var(--sea)}
 
@@ -632,3 +632,21 @@ body.g1 input{-webkit-user-select:text;user-select:text}
 .mspage{padding:10px 0 18px}
 .mspage+.mspage{border-top:1px dashed #bbb}
 @media print{html,body.mastersheet{height:auto}.mastersheet{max-width:none;padding:0}.mspage+.mspage{page-break-before:always;break-before:page;border-top:none}}
+.anspic{display:inline-block;vertical-align:middle}.anspic svg{max-width:60px;max-height:44px;height:auto;vertical-align:middle}
+/* activities: take-away goal, fair share, follow the steps */
+.taketarget{text-align:center;font-size:1.4rem;font-weight:700;margin:6px 0}.tdot{display:inline-block;width:22px;height:22px;border-radius:50%;border:3px solid #2b2a3a;margin:0 3px;vertical-align:middle;background:#fff}.tdot.on{background:#3b8fd9}
+.sharepile{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:64px;margin-bottom:10px}
+.plates{display:flex;gap:14px;justify-content:center;flex-wrap:wrap}
+.plate{background:#fff;border:4px solid #2b2a3a;border-radius:50%;width:170px;height:170px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative}
+.plate .binitems{display:flex;flex-wrap:wrap;justify-content:center;max-width:130px}.plate .binitems svg{width:40px;height:40px}.plate .pn{position:absolute;bottom:-14px;background:#ffd23f;border:3px solid #2b2a3a;border-radius:20px;padding:0 12px;font-size:1.2rem}
+.stepsprog{display:flex;gap:6px;justify-content:center;font-size:2.2rem;margin-bottom:8px}.stepsprog span{padding:2px 8px;border-radius:10px;border:3px solid #e8c27a;background:#fff}.stepsprog .on{background:#ffd23f;border-color:#2b2a3a}.stepsprog .done{opacity:.4}
+.stepsgrid{display:grid;grid-template-columns:repeat(4,64px);grid-template-rows:repeat(4,64px);gap:3px;justify-content:center;margin:0 auto 10px;background:#7fd0f5;border:4px solid #2b2a3a;border-radius:12px;width:max-content;padding:3px}
+.stepsgrid div{background:#bfe8ff;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:2.2rem}
+.stepskeys{display:flex;gap:10px;justify-content:center}.stepskeys .btn{font-size:2rem;min-width:70px}
+/* playtest fixes: preview banner out of the way, header pills that never overlap, guide steps that stack on small screens */
+.preview-banner{top:auto!important;bottom:6px!important;left:6px!important;right:auto!important;transform:none!important;font-size:.72rem!important;padding:3px 10px!important;opacity:.85;pointer-events:none;border-radius:10px!important;max-width:60vw}
+.qhead{flex-wrap:wrap;row-gap:6px}
+.qhead .pill{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46vw;line-height:1.25}
+@media (max-width:760px){.qhead .pill:nth-of-type(2){display:none}.qhead .steps{display:none}.qhead .skipbtn{margin-left:auto}}
+@media (max-width:700px){.gstep{grid-template-columns:40px 1fr}.gvis{grid-column:1 / -1;max-width:none}}
+.levelmap .stoplbl{pointer-events:none}

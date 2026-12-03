@@ -54,9 +54,13 @@ var Audio2 = (function () {
   function remap(who) { return who === 'parrot' && window.App && App.buddyIsEli && App.buddyIsEli() ? 'eli' : who; }
   function speak(parts, opts) {
     opts = opts || {};
-    if (opts.who) opts = { who: remap(opts.who), pitch: opts.pitch };
+    if (opts.who) opts = { who: remap(opts.who), pitch: opts.pitch, toggle: opts.toggle };
+    // tapping the same "read it" button again while it is still talking stops it, instead of starting it over
+    var sig = JSON.stringify(parts);
+    if (opts.toggle && sig === lastSig && speaking && Date.now() - lastAt > 400) { stop(); return Promise.resolve(); }
+    lastSig = sig; lastAt = Date.now();
     stop();
-    var token = ++speakToken;
+    var token = ++speakToken; speaking = true;
     var list = Array.isArray(parts) ? parts : [parts];
     if (window.__voiceLog) list.forEach(function (part) {
       var text = typeof part === 'string' ? part : part.t, lang = typeof part === 'string' ? 'en' : (part.lang || 'en');
@@ -85,7 +89,7 @@ var Audio2 = (function () {
           });
         }, Promise.resolve());
       });
-    }, Promise.resolve())]).then(function () { if (token === speakToken) duck(false); });
+    }, Promise.resolve())]).then(function () { if (token === speakToken) { duck(false); speaking = false; } });
   }
   function playClip(src, token) {
     return new Promise(function (res) {
@@ -127,7 +131,8 @@ var Audio2 = (function () {
     var w = den[b]; if (!w) return a + ' over ' + b;
     return (num[a] || a) + ' ' + (a === 1 ? w[0] : w[1]);
   }
-  function stop() { speakToken++; if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; } if (synth) { try { synth.cancel(); } catch (e) {} } }
+  var lastSig = '', lastAt = 0, speaking = false;
+  function stop() { speaking = false; speakToken++; if (curAudio) { try { curAudio.pause(); } catch (e) {} curAudio = null; } if (synth) { try { synth.cancel(); } catch (e) {} } }
 
   /* ---- sound effects (generated, so no files are needed) ---- */
   function ac() {

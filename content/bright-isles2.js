@@ -448,7 +448,7 @@
       { id: 'M4-7', num: 7, lesson: 32, title: 'Chart Rock Review', kind: 'review', mastered: ['Remember everything from Chart Rock', 'Build the memory verse, Proverbs 27:23'],
         objectives: ['Apply skills presented in Chapter 4 to prepare for the test'],
         mix: ['tableRead', 'tablePattern', 'tallyRead', 'pictoRead', 'barRead', 'linePlotRead', 'circleRead', 'whichGraph', 'coordPlot'],
-        worldview: 'Be diligent to know the state of your flocks. Good records help us care well.' },
+        worldview: 'Be thou diligent to know the state of thy flocks. Good records help us care well.' },
       { id: 'M4-8', num: 8, lesson: 35, title: 'Lighthouse Challenge', kind: 'boss', mastered: ['Show what you know about data and graphs', 'Relight the Chart Rock lighthouse!'],
         objectives: ['Apply skills presented in Chapter 4 by taking the test'],
         mix: ['tableRead', 'tablePattern', 'tallyRead', 'pictoRead', 'barRead', 'linePlotRead', 'circleRead', 'whichGraph', 'coordPlot'],

@@ -285,10 +285,21 @@ var Act = (function () {
     U.$$('.sitem', stage).forEach(function (d) { drag(d, { targets: function () { return [boat]; }, onTap: function () { load(d); }, onDrop: function () { load(d); return true; } }); });
     function load(d) {
       if (d.classList.contains('placed')) return;
+      // the first group goes in all at once ("put seven in your head"), then the child counts on with the second group
+      if (d.parentNode && d.parentNode.id === 'da') {
+        U.$$('#da .sitem', stage).forEach(function (x) { x.classList.add('placed'); U.$('#bi', stage).appendChild(x); });
+        n = U.$$('#bi .sitem', stage).length; U.$('#jn', stage).textContent = n; Audio2.sfx('tap');
+        say(n < a + b ? word(n) + '! Now count on with the orange ducks.' : word(n));
+        if (n === a + b) done2();
+        return;
+      }
       d.classList.add('placed'); U.$('#bi', stage).appendChild(d); n++; U.$('#jn', stage).textContent = n; Audio2.sfx('tap'); say(word(n));
-      if (n === a + b) setTimeout(function () { U.$('#eq', stage).textContent = a + ' + ' + b + ' = ' + (a + b); finish(host, word(a) + ' plus ' + word(b) + ' equals ' + word(a + b) + '!', onDone); }, 800);
+      if (n === a + b) done2();
     }
-    var intro = word(a) + ' yellow ducks and ' + word(b) + ' orange ducks want a boat ride. Put them all in the boat and count them!';
+    function done2() {
+      setTimeout(function () { U.$('#eq', stage).textContent = a + ' + ' + b + ' = ' + (a + b); finish(host, word(a) + ' plus ' + word(b) + ' equals ' + word(a + b) + '!', onDone); }, 800);
+    }
+    var intro = word(a) + ' yellow ducks and ' + word(b) + ' orange ducks want a boat ride. Tap a yellow duck to put all the yellow ducks in the boat. Then count on with the orange ducks!';
     teachFirst(host, intro, function () { var it = U.$('.dock .sitem', host); return it && [it, U.$('#boat', host)]; }); U.$('[data-again]', host).onclick = function () { say(intro); };
   }
 
@@ -296,12 +307,16 @@ var Act = (function () {
   function takeaway(host, sp, onDone) {
     var a = sp.a, b = sp.b, gone = 0;
     var stage = frame(host, 'Take away', '<div class="joinwrap"><div class="boatbin big" id="boat">' + Art.icon('boat', 120, '#e5533d') + '<div class="binitems" id="bi">' +
-      Array.from({ length: a }, function () { return '<div class="sitem">' + Art.icon('duck', 54, '#ffd23f') + '</div>'; }).join('') + '</div></div><div class="water" id="water">🌊 Water</div></div><div class="g1num center" id="eq" style="min-height:3rem"></div>');
+      Array.from({ length: a }, function () { return '<div class="sitem">' + Art.icon('duck', 54, '#ffd23f') + '</div>'; }).join('') + '</div></div><div class="water" id="water">🌊 Water</div></div><div class="taketarget" id="tt"></div><div class="g1num center" id="eq" style="min-height:3rem"></div>');
     var water = U.$('#water', stage);
+    function goal() { U.$('#tt', stage).innerHTML = 'Swim away: <b>' + b + '</b> ' + Array.from({ length: b }, function (_, i) { return '<span class="tdot' + (i < gone ? ' on' : '') + '"></span>'; }).join(''); }
+    goal();
     U.$$('#bi .sitem', stage).forEach(function (d) { drag(d, { targets: function () { return [water]; }, onTap: function () { swim(d); }, onDrop: function () { swim(d); return true; } }); });
     function swim(d) {
       if (gone >= b || d.classList.contains('placed')) { if (gone >= b) say('That\'s enough! Only ' + word(b) + ' swim away.'); return; }
-      d.classList.add('placed'); water.appendChild(d); gone++; Audio2.sfx('whoosh'); say(word(gone));
+      d.classList.add('placed'); water.appendChild(d); gone++; Audio2.sfx('whoosh'); goal();
+      if (gone < b) say(word(gone));
+      if (gone === b) { Audio2.sfx('right'); U.$('#eq', stage).textContent = a + ' − ' + b + ' = ?'; U.$$('#bi .sitem', stage).forEach(function (x) { x.classList.add('stay'); }); }
       if (gone === b) setTimeout(function () {
         say('Now count the ducks still in the boat.').then(function () {
           var left = U.$$('#bi .sitem', stage), c = 0;
@@ -310,7 +325,7 @@ var Act = (function () {
         });
       }, 600);
     }
-    var intro = 'There are ' + word(a) + ' ducks in the boat. ' + word(b) + ' ducks swim away. Drag ' + word(b) + ' ducks into the water.';
+    var intro = sp.say || ('There are ' + word(a) + ' ducks in the boat. ' + word(b) + ' ducks swim away. Drag ' + word(b) + ' ducks into the water.');
     teachFirst(host, intro, function () { var it = U.$('#bi .sitem', host); return it && [it, U.$('#water', host)]; }); U.$('[data-again]', host).onclick = function () { say(intro); };
   }
 
@@ -401,7 +416,7 @@ var Act = (function () {
   /* ---------- clock: put the short hand on the hour ---------- */
   function clockset(host, sp, onDone) {
     var list = sp.hours.slice(), k = 0;
-    var stage = frame(host, 'Set the clock', '<div class="center" id="clk"></div><div class="g1num center" id="ct"></div>');
+    var stage = frame(host, 'Set the clock', '<div class="center" id="clk"></div><div class="g1num center" id="ct"></div><p class="center muted" style="margin:0">Tap a number, or drag around the clock, to move the short red hand.</p>');
     function draw(h) {
       var s = '<svg viewBox="0 0 200 200" width="300" height="300" class="clockset"><circle cx="100" cy="100" r="92" fill="#fff" stroke="#2b2a3a" stroke-width="5"/>';
       for (var i = 1; i <= 12; i++) { var a = (i / 12) * 2 * Math.PI - Math.PI / 2, x = 100 + Math.cos(a) * 72, y = 100 + Math.sin(a) * 72; s += '<g class="hr" data-h="' + i + '"><circle cx="' + x + '" cy="' + y + '" r="15" fill="#fff8e0" stroke="#e8c27a" stroke-width="2"/><text x="' + x + '" y="' + (y + 7) + '" text-anchor="middle" font-size="20" font-weight="800">' + i + '</text></g>'; }
@@ -411,13 +426,19 @@ var Act = (function () {
     }
     function ask() {
       var h = list[k]; U.$('#clk', stage).innerHTML = draw(0); stage.setAttribute('data-want', h); U.$('#ct', stage).textContent = h + ':00';
-      var t = 'The long hand is on the twelve. Tap the ' + word(h) + ' to put the short hand there, and make it ' + word(h) + ' o\'clock.';
+      var t = 'The long hand is on the twelve. Move the short hand to the ' + word(h) + ' to make it ' + word(h) + ' o\'clock.';
       say(t); U.$('[data-again]', host).onclick = function () { say(t); };
-      U.$$('.hr', stage).forEach(function (g) { g.addEventListener('pointerdown', function () {
-        var hh = +g.getAttribute('data-h'); U.$('#clk', stage).innerHTML = draw(hh);
+      var box = U.$('#clk', stage), busy = false;
+      function hourAt(e) { var sv = U.$('svg', box), r = sv.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
+        var ang = Math.atan2(dy, dx) + Math.PI / 2; if (ang < 0) ang += 2 * Math.PI; var hh = Math.round(ang / (2 * Math.PI) * 12) % 12; return hh || 12; }
+      box.onpointerdown = function (e) { if (busy) return; e.preventDefault(); try { box.setPointerCapture(e.pointerId); } catch (x) {} box.innerHTML = draw(hourAt(e)); box._drag = true; };
+      box.onpointermove = function (e) { if (box._drag && !busy) box.innerHTML = draw(hourAt(e)); };
+      box.onpointerup = function (e) { if (!box._drag || busy) return; box._drag = false; pick(hourAt(e)); };
+      function pick(hh) {
+        busy = true; box.innerHTML = draw(hh);
         if (hh === h) { Audio2.sfx('right'); say('Yes! ' + word(h) + ' o\'clock.').then(function () { k++; if (k < list.length) ask(); else finish(host, 'You can set the clock!', onDone); }); }
         else { Audio2.sfx('gentle'); say('That is ' + word(hh) + ' o\'clock. Find the ' + word(h) + '.'); setTimeout(ask, 1800); }
-      }); });
+      }
     }
     ask();
   }
@@ -469,7 +490,59 @@ var Act = (function () {
     teachFirst(host, intro, function () { var it = U.$('.sentcard[data-t="' + parts[0] + '"]', host); return it && [it, U.$('.sentslot[data-i="0"]', host)]; }); U.$('[data-again]', host).onclick = function () { say(intro); };
   }
 
-  var TYPES = { sentence: sentence, sequence: sequence, catch: catchCount, trace: trace, sort: sort, tenframe: tenframe, join: join, takeaway: takeaway, lineup: lineup, match: match, pairs: pairs, pattern: pattern, clock: clockset };
+  /* ---------- fair share: put the treats on the plates so every friend gets the same ---------- */
+  function fairshare(host, sp, onDone) {
+    var plates = sp.plates || 2, each = sp.each || 3, total = plates * each, placed = 0, icon = sp.icon || 'pie', thing = sp.thing || 'pies';
+    var stage = frame(host, 'Share fairly', '<div class="sharepile" id="pile">' + Array.from({ length: total }, function () { return '<div class="sitem">' + Art.icon(icon, 50) + '</div>'; }).join('') + '</div>' +
+      '<div class="plates">' + Array.from({ length: plates }, function (_, i) { return '<div class="plate" data-p="' + i + '"><div class="binitems"></div><b class="pn">0</b></div>'; }).join('') + '</div>' +
+      '<div class="g1num center" id="eq" style="min-height:3rem"></div>');
+    var pl = U.$$('.plate', stage);
+    function cnt(p) { return U.$$('.sitem', p).length; }
+    function put(d, p) {
+      if (d.classList.contains('placed')) return false;
+      if (!p) p = pl.slice().sort(function (x, y) { return cnt(x) - cnt(y); })[0]; // a tap puts it on the plate with the fewest
+      if (cnt(p) >= each) { say('That plate has ' + word(each) + '. Try another plate.'); return false; }
+      d.classList.add('placed'); U.$('.binitems', p).appendChild(d); placed++; U.$('.pn', p).textContent = cnt(p); Audio2.sfx('tap');
+      if (placed === total) setTimeout(function () { U.$('#eq', stage).textContent = total + ' shared by ' + plates + ' = ' + each + ' each';
+        finish(host, 'Fair! Each friend gets ' + word(each) + '. ' + (plates === 2 ? 'Each friend gets one half!' : plates === 4 ? 'Each friend gets one fourth!' : 'Each friend gets one third!'), onDone); }, 500);
+      return true;
+    }
+    U.$$('#pile .sitem', stage).forEach(function (d) { drag(d, { targets: function () { return pl; }, onTap: function () { put(d); }, onDrop: function (t) { return put(d, t); } }); });
+    var intro = sp.say || ('Share ' + word(total) + ' ' + thing + ' with ' + word(plates) + ' friends. Every friend gets the same. Drag each one to a plate, or tap it.');
+    teachFirst(host, intro, function () { var it = U.$('#pile .sitem', host); return it && [it, pl[0]]; }); U.$('[data-again]', host).onclick = function () { say(intro); };
+  }
+
+  /* ---------- follow the steps: move the boat by doing each arrow step in order (coding) ---------- */
+  function steps(host, sp, onDone) {
+    var N = 4, DIR = { u: [0, -1, '⬆', 'up'], d: [0, 1, '⬇', 'down'], l: [-1, 0, '⬅', 'left'], r: [1, 0, '➡', 'right'] };
+    var prog, at, k, round = 0, rounds = sp.rounds || 2;
+    var stage = frame(host, 'Follow the steps', '<div class="stepsprog" id="sp"></div><div class="stepsgrid" id="sg"></div><div class="stepskeys">' +
+      Object.keys(DIR).map(function (c) { return '<button class="btn" data-d="' + c + '">' + DIR[c][2] + '</button>'; }).join('') + '</div>');
+    function make() {
+      for (var t = 0; t < 200; t++) {
+        var x = U.rand(0, N - 1), y = U.rand(0, N - 1), p = [], cx = x, cy = y, len = sp.len || 3, ok = true;
+        for (var i = 0; i < len; i++) { var c = U.pick(Object.keys(DIR)), nx = cx + DIR[c][0], ny = cy + DIR[c][1]; if (nx < 0 || ny < 0 || nx >= N || ny >= N) { ok = false; break; } p.push(c); cx = nx; cy = ny; }
+        if (ok && (cx !== x || cy !== y)) return { start: [x, y], prog: p, end: [cx, cy] };
+      }
+    }
+    function drawGrid() {
+      var h = ''; for (var y = 0; y < N; y++) for (var x = 0; x < N; x++) h += '<div>' + (at[0] === x && at[1] === y ? '⛵' : prog.end[0] === x && prog.end[1] === y ? '🐟' : '') + '</div>';
+      U.$('#sg', stage).innerHTML = h;
+      U.$('#sp', stage).innerHTML = prog.prog.map(function (c, i) { return '<span class="' + (i < k ? 'done' : i === k ? 'on' : '') + '">' + DIR[c][2] + '</span>'; }).join('');
+    }
+    function start() { prog = make(); at = prog.start.slice(); k = 0; drawGrid(); }
+    U.$$('[data-d]', stage).forEach(function (b) { b.onclick = function () {
+      var c = b.getAttribute('data-d');
+      if (c !== prog.prog[k]) { Audio2.sfx('gentle'); say('Look at step ' + word(k + 1) + '. It says ' + DIR[prog.prog[k]][3] + '.'); return; }
+      at = [at[0] + DIR[c][0], at[1] + DIR[c][1]]; k++; Audio2.sfx('tap'); drawGrid();
+      if (k === prog.prog.length) { round++; if (round < rounds) { say('You reached the fish! Here is a new code.'); setTimeout(start, 1400); } else finish(host, 'You followed every step, in order!', onDone); }
+      else say(DIR[c][3]);
+    }; });
+    var intro = 'Follow the code, one step at a time! Tap the arrow buttons in the same order as the code, to sail the boat to the fish.';
+    start(); say(intro); U.$('[data-again]', host).onclick = function () { say(intro); };
+  }
+
+  var TYPES = { sentence: sentence, sequence: sequence, catch: catchCount, trace: trace, sort: sort, tenframe: tenframe, join: join, takeaway: takeaway, lineup: lineup, match: match, pairs: pairs, pattern: pattern, clock: clockset, fairshare: fairshare, steps: steps };
   function run(host, spec, onDone) { var s = typeof spec === 'function' ? spec() : spec; TYPES[s.type](host, s, onDone); }
   return { run: run, TYPES: TYPES, DIG: DIG, HOW: HOW, THEMES: THEMES };
 })();

@@ -209,7 +209,7 @@
       { id: 'P19-5', num: 5, lesson: 175, title: 'Basket Review', kind: 'review', mastered: ['Remember everything from Basket Bay', 'Build the memory verse, Galatians 6:2'],
         objectives: ['Recall concepts and terms from Chapter 19'],
         mix: ['div2', 'div3', 'div4', 'div5', 'div1', 'divMix', 'divEquation', 'divStory', 'divStory1', 'whichOp'],
-        worldview: 'Bear one another\'s burdens. Helping carry a load is how we love like Jesus.' },
+        worldview: 'Bear ye one another\'s burdens. Helping carry a load is how we love like Jesus.' },
       { id: 'P19-6', num: 6, lesson: 176, title: 'Lighthouse Challenge', kind: 'boss', mastered: ['Show what you know about division facts', 'Relight the Basket Bay lighthouse!'],
         objectives: ['Demonstrate knowledge of Chapter 19 (chapter test)'],
         mix: ['div2', 'div3', 'div4', 'div5', 'div1', 'divMix', 'divEquation', 'divStory', 'divStory1', 'whichOp'],

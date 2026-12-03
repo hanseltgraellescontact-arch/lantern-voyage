@@ -127,8 +127,8 @@
     function (n, e) { return 'The crew has ' + n + ' oars. Each boat needs ' + e + ' oars. How many boats can row out?'; }
   ];
   G.divWord = function (level) {
-    var e = P(sizes(level).concat([2, 3])), s = R(2, 5), n = e * s, text = P(STORIES)(n, e);
-    return done({ skill: 'divWord', type: 'number', answer: s, data: { n: n, e: e }, prompt: text, say: text, visual: level === 3 ? '' : pilePic(n, P(KINDS)),
+    var e = P(sizes(level).concat([2, 3])), s = R(2, 5), n = e * s, si = R(0, STORIES.length - 1), text = STORIES[si](n, e), kind = [KINDS[0], null, KINDS[1], null][si]; // picture only when it shows the story's things
+    return done({ skill: 'divWord', type: 'number', answer: s, data: { n: n, e: e }, prompt: text, say: text, visual: level === 3 || !kind ? '' : pilePic(n, kind),
       hints: ['Make sets of ' + e + '. Count the sets.', n + ' ÷ ' + e + ' = ?', 'The answer is ' + s + '.'], explain: n + ' ÷ ' + e + ' = ' + s + '.' },
       'This story makes equal sets of ' + e + '.', 'Count by ' + e + 's to ' + n + ', or write ' + n + ' divided by ' + e + '.');
   };
@@ -230,7 +230,7 @@
       { id: 'P18-5', num: 5, lesson: 169, title: 'Sharing Review', kind: 'review', mastered: ['Remember everything from Sharing Shore', 'Build the memory verse, 2 Corinthians 9:7'],
         objectives: ['Recall concepts and terms from Chapter 18'],
         mix: ['setsOf2', 'setsOf3', 'equalSets', 'divSign', 'divMeaning', 'picToDiv', 'relatedDiv', 'relatedMul', 'missingFactor', 'divWord'],
-        worldview: 'God loves a cheerful giver. Sharing with a glad heart pleases Him.' },
+        worldview: 'God loveth a cheerful giver. Sharing with a glad heart pleases Him.' },
       { id: 'P18-6', num: 6, lesson: 170, title: 'Lighthouse Challenge', kind: 'boss', mastered: ['Show what you know about division', 'Relight the Sharing Shore lighthouse!'],
         objectives: ['Demonstrate knowledge of Chapter 18 (chapter test)'],
         mix: ['setsOf2', 'setsOf3', 'equalSets', 'divSign', 'divMeaning', 'picToDiv', 'relatedDiv', 'relatedMul', 'missingFactor', 'divWord'],

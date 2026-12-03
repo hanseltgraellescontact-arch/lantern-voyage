@@ -347,7 +347,7 @@
       { id: 'P15-9', num: 9, lesson: 144, title: 'Harbor Review', kind: 'review', mastered: ['Remember everything from Kite Cove', 'Build the memory verse, Colossians 3:23'],
         objectives: ['Recall concepts and terms from Chapter 15'],
         mix: ['planeName', 'sidesVertices', 'moves', 'patternNext', 'composeBlocks', 'vennPlace', 'congruent', 'symmetry', 'solidName', 'solidParts', 'perimeter', 'lineKind'],
-        worldview: 'Whatever you do, work heartily, as for the Lord.' },
+        worldview: 'Whatsoever ye do, do it heartily, as to the Lord.' },
       { id: 'P15-10', num: 10, lesson: 145, title: 'Lighthouse Challenge', kind: 'boss', mastered: ['Show what you know about geometry', 'Relight the Kite Cove lighthouse!'],
         objectives: ['Demonstrate knowledge of Chapter 15 (chapter test)'],
         mix: ['planeName', 'sidesVertices', 'moves', 'patternNext', 'composeBlocks', 'separateShape', 'vennPlace', 'congruent', 'symmetry', 'solidName', 'solidParts', 'planeOrSolid', 'perimeter', 'measureLine', 'lineKind'],

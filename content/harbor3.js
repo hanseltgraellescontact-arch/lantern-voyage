@@ -6,7 +6,7 @@
     pennies: function (n) { return function () { return { type: 'catch', n: n || R(5, 9), theme: 'pennies' }; }; },
     join: function (max) { return function () { var a = R(2, max - 2), b = R(1, max - a); return { type: 'join', a: a, b: b }; }; },
     makeTen: function () { return function () { return { type: 'tenframe', mode: 'ten', fill: R(3, 8), kind: 'duck', n: 10 }; }; },
-    coins: function () { return function () { var names = ['penny', 'nickel', 'dime'], items = []; names.forEach(function (k) { for (var i = 0; i < 3; i++) items.push({ html: Models.coin(k, 60), key: k, say: k + ', ' + (Models.COINS[k].c === 1 ? 'one cent' : W[Models.COINS[k].c] + ' cents') }); });
+    coins: function () { return function () { var names = ['penny', 'nickel', 'dime'], items = []; names.forEach(function (k) { for (var i = 0; i < 3; i++) items.push({ html: Models.coin(k, 60, true), key: k, say: k + ', ' + (Models.COINS[k].c === 1 ? 'one cent' : W[Models.COINS[k].c] + ' cents') }); });
       return { type: 'sort', title: 'Sort the coins', bins: names.map(function (k) { return { key: k, label: k, icon: Models.coin(k, 30) }; }), items: U.shuffle(items), say: 'Put each coin in its own jar. Touch a coin to hear its name.', end: 'Pennies, nickels and dimes!' }; }; },
     countBy: function (step, title, end) { return function () { var l = []; for (var i = 1; i <= 6; i++) l.push(i * step);
       return { type: 'sequence', title: title, items: l.map(function (n) { return { html: B(n + '¢'), say: G1.NW(n) + ' cents' }; }), say: 'Put the amounts in order, counting by ' + (step === 5 ? 'fives' : 'tens') + '. Touch a card to hear it.', end: end }; }; },
@@ -108,7 +108,7 @@
         mastered: ['Remember everything from Coin Corner', 'Build the memory verse, Proverbs 3:9'],
         objectives: ['Recall concepts and terms from Chapter 6'],
         mix: ['coinName', 'value3', 'pennies', 'nickels', 'dimes', 'enough', 'dimesCents', 'enoughDP', 'np', 'likely'],
-        worldview: 'Honour the LORD with what you have. Give to God first!' },
+        worldview: 'We honor the LORD when we give Him our best first!' },
       { id: 'H6-6', num: 6, lesson: 47, title: 'Chapter Challenge', kind: 'boss', mastered: ['Show what you know about counting coins', 'Earn a new piece for your boat!'],
         objectives: ['Demonstrate knowledge of Chapter 6 (chapter test)'],
         mix: ['coinName', 'value3', 'pennies', 'nickels', 'dimes', 'sameCoins', 'enough', 'dimesCents', 'enoughDP', 'np', 'enoughNP', 'likely'],
@@ -228,7 +228,7 @@
         mastered: ['Remember everything from Sledding Hill', 'Build the memory verse, Psalm 136:1'],
         objectives: ['Recall concepts and terms from Chapter 7'],
         mix: ['countOn', 'addendSum', 'zeroOrder', 'numLine', 'doubles', 'add3', 'add5', 'names10', 'story'],
-        worldview: 'O give thanks unto the LORD, for He is good. His mercy lasts forever!' },
+        worldview: 'God is good, and His mercy never ends. Let\'s thank Him!' },
       { id: 'H7-8', num: 8, lesson: 55, title: 'Chapter Challenge', kind: 'boss', mastered: ['Show what you know about adding to 12', 'Earn a new piece for your boat!'],
         objectives: ['Demonstrate knowledge of Chapter 7 (chapter test)'],
         mix: ['countOn', 'addendSum', 'zeroOrder', 'numLine', 'doubles', 'add3', 'add5', 'names10', 'story'],

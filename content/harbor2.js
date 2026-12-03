@@ -11,6 +11,13 @@
     decades: function () { return A.order([10, 20, 30, 40, 50, 60, 70, 80, 90, 100], 'Count by tens', 'Put the numbers in order, counting by tens. Start with ten. Touch a card to hear it.', 'Ten, twenty, thirty… all the way to one hundred!'); },
     fives: function () { return A.order([5, 10, 15, 20, 25, 30, 35, 40, 45, 50], 'Count by fives', 'Put the numbers in order, counting by fives. Start with five.', 'Five, ten, fifteen, twenty… fifty!'); },
     run: function (lo) { return A.order(function () { var s = R(lo, lo + 30); return [s, s + 1, s + 2, s + 3, s + 4, s + 5]; }, 'Number order', 'Put the numbers in order, from smallest to biggest. Touch a card to hear it.', 'The numbers are in order!'); },
+    hundreds: function () { return A.order([100, 200, 300, 400, 500, 600, 700, 800, 900, 1000], 'Count by hundreds', 'Put the numbers in order, counting by hundreds. Start with one hundred. Touch a card to hear it.', 'One hundred, two hundred, three hundred… one thousand!'); },
+    tenMore: function () { return A.order(function () { var s = R(1, 9); return [s + 10, s + 20, s + 30, s + 40, s + 50, s + 60]; }, 'Ten more each time', 'Each number is ten more than the one before. Put them in order, smallest first. Touch a card to hear it.', 'Ten more, ten more, ten more!'); },
+    big70: function () { return function () { var items = [], hi = U.shuffle([81, 95, 73, 88, 99, 76]).slice(0, 3), lo = U.shuffle([52, 64, 38, 69, 47, 57]).slice(0, 3);
+      hi.forEach(function (n) { items.push({ html: B(n), key: 'h', say: NW(n) }); }); lo.forEach(function (n) { items.push({ html: B(n), key: 'l', say: NW(n) }); });
+      return { type: 'sort', title: 'Greater or less than 70', bins: [{ key: 'l', label: 'Less than 70' }, { key: 'h', label: 'Greater than 70' }], items: U.shuffle(items),
+        say: 'Is each number less than seventy, or greater than seventy? Look at the tens. Touch a number to hear it.', end: 'You compared them all!', hint: function () { return 'Look at the tens digit. Is it more than seven tens?'; } }; }; },
+    code: function (len) { return function () { return { type: 'steps', len: len || 3, rounds: 2 }; }; },
     after100: function () { return A.order([100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110], 'After one hundred', 'Put the numbers in order, starting with one hundred.', 'One hundred one, one hundred two… one hundred ten!'); },
     evenOdd: function () { return function () { var items = [], ev = U.shuffle([12, 24, 36, 48, 30, 46, 18]).slice(0, 3), od = U.shuffle([15, 27, 33, 41, 49, 21, 39]).slice(0, 3);
       ev.forEach(function (n) { items.push({ html: B(n), key: 'e', say: NW(n), drop: NW(n) + ' ends in ' + W[n % 10] + '. Even!' }); });
@@ -110,7 +117,7 @@
           { say: 'Count the dimes by tens: ten, twenty, thirty, forty. Then the pennies: forty-one, forty-two.', visual: function () { return G1.dimesPennies(4, 2) + B('42¢'); } },
           { say: 'We can count all the way to one hundred: seventy, eighty, ninety, one hundred!', visual: function () { return G1.chart100([70, 80, 90, 100], 61, 100); } }
         ],
-        play: [A.decades(), A.run(51)],
+        play: [A.tenMore(), A.run(51)],
         practice: ['dimes', 'tens100', 'num100'],
         today: ['dimes', 'tens100', 'num100', 'exp100', 'dimes', 'ba100'], review: ['cmp50', 'add6'],
         explain: { q: 'How much is 3 dimes and 2 pennies?', options: ['32 cents', '5 cents', '23 cents'], answer: 0 },
@@ -123,7 +130,7 @@
           { say: 'The sign is like a hungry mouth. It always opens toward the greater number. Seventy-two is greater than forty-five.', visual: function () { return B('72 > 45'); } },
           { say: 'Thirty is less than fifty-three. The mouth still opens to the greater number!', visual: function () { return B('30 < 53'); } }
         ],
-        play: [A.bigSmall(), A.evenOdd()],
+        play: [A.big70(), A.evenOdd()],
         practice: ['signs100', 'eo100', 'cmp100'],
         today: ['signs100', 'cmp100', 'eo100', 'signs100', 'dimes', 'signs100'], review: ['exp50', 'num20'],
         explain: { q: 'Which way does the open mouth of the sign face?', options: ['Toward the greater number.', 'Toward the smaller number.', 'Always to the right.'], answer: 0 },
@@ -162,16 +169,16 @@
           { say: 'Each flat is one hundred. Let\'s count by hundreds: one hundred, two hundred, three hundred.', visual: function () { return Models.pvBlocks(0, 3, 0, 0, 300) + B('300'); } },
           { say: 'Keep going: four hundred, five hundred… all the way to one thousand!', visual: function () { return Models.pvBlocks(0, 10, 0, 0, 440) + B('1,000'); } }
         ],
-        play: [A.decades(), A.after100()],
+        play: [A.hundreds(), A.after100()],
         practice: ['by100', 'by100', 'after100'],
         today: ['by100', 'after100', 'by100', 'tens100', 'by100', 'signs100'], review: ['skip10', 'turn'],
         explain: { q: 'What comes after 300 when you count by hundreds?', options: ['400', '301', '310'], answer: 0 },
         worldview: 'God is never too tired to count. He knows every star by name.' },
-      { id: 'H4-9', num: 9, lesson: 31, title: 'Net Loft Review', kind: 'review', play: [A.evenOdd(), A.decades()],
+      { id: 'H4-9', num: 9, lesson: 31, title: 'Net Loft Review', kind: 'review', play: [A.evenOdd(), A.hundreds()],
         mastered: ['Remember everything from the Net Loft', 'Build the memory verse, Psalm 104:24'],
         objectives: ['Recall concepts and terms from Chapter 4'],
         mix: ['tensAll50', 'tens100', 'exp100', 'eo100', 'cmp100', 'signs100', 'dimes', 'skipAny', 'after100', 'by100'],
-        worldview: 'O Lord, how many are your works! The earth is full of your creatures.' },
+        worldview: 'God made so many wonderful things, and He made every one of them with wisdom.' },
       { id: 'H4-10', num: 10, lesson: 32, title: 'Coding: Following Steps', kind: 'lesson', video: ['arrows'],
         mastered: ['Follow arrow steps', 'Find a mistake in the steps'], pre: ['code1', 'code1', 'code2'],
         objectives: ['Identify coding terms', 'Compose an algorithm', 'Write a program', 'Debug a program', 'Explain why a person can solve a problem by thinking like an engineer (BWS)'],
@@ -180,7 +187,7 @@
           { say: 'Each arrow moves the boat one square: right, left, up, or down.', visual: function () { return B('→ ← ↑ ↓'); } },
           { say: 'If the boat goes the wrong way, there is a bug. Find the wrong step and fix it. Engineers test and fix until it works!', visual: function () { return Art.keeper('kofi', 110); } }
         ],
-        play: [A.decades()],
+        play: [A.code(3), A.code(4)],
         practice: ['code1', 'code1', 'code2'],
         today: ['code1', 'code2', 'code1', 'code2', 'code1', 'code2'], review: ['skip10', 'cmp100'],
         explain: { q: 'What do you do when the steps have a mistake?', options: ['Find the wrong step and fix it.', 'Give up.', 'Do the steps faster.'], answer: 0 },
@@ -307,7 +314,7 @@
         mastered: ['Remember everything from Bakery Row', 'Build the memory verse, Philippians 4:19'],
         objectives: ['Recall concepts and terms from Chapter 5'],
         mix: ['minus', 'sub6', 'subZ', 'sentence', 'story', 'storyZ', 'vertical', 'related', 'names03'],
-        worldview: 'My God will supply every need of yours. We can trust Him!' },
+        worldview: 'God gives us everything we need. We can trust Him!' },
       { id: 'H5-8', num: 8, lesson: 41, title: 'Chapter Challenge', kind: 'boss', mastered: ['Show what you know about subtraction to 6', 'Earn a new piece for your boat!'],
         objectives: ['Demonstrate knowledge of Chapter 5 (chapter test)'],
         mix: ['minus', 'sub6', 'sub5', 'subZ', 'sentence', 'story', 'storyZ', 'vertical', 'related', 'names03'],

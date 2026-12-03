@@ -16,7 +16,7 @@
         hint: function (it) { return it.key === 'eq' ? 'Look again. Are all the parts the same size?' : 'Look again. Is one part bigger than another?'; } }; }; },
     fracSort: function () { return function () { var items = []; [2, 3, 4].forEach(function (b) { for (var i = 0; i < 2; i++) items.push({ html: Models.shape({ kind: P(['circle', 'rect']), n: b, shaded: 1, size: 66 }), key: 'd' + b, say: b === 2 ? 'one half' : b === 3 ? 'one third' : 'one fourth' }); });
       return { type: 'sort', title: 'Halves, thirds, fourths', bins: [{ key: 'd2', label: 'Halves' }, { key: 'd3', label: 'Thirds' }, { key: 'd4', label: 'Fourths' }], items: U.shuffle(items), say: 'Count the equal parts. Two parts: halves. Three parts: thirds. Four parts: fourths.', end: 'You sorted the fractions!' }; }; },
-    share: function () { return function () { var a = R(2, 4) * 2; return { type: 'takeaway', a: a, b: a / 2, say: 'Share fairly! Give half of the ' + W[a] + ' to a friend. Take away ' + W[a / 2] + '.' }; }; }
+    share: function () { return function () { var pl = P([2, 2, 3, 4]); return { type: 'fairshare', plates: pl, each: pl === 2 ? R(2, 4) : 2, icon: P(['pie', 'apple']), thing: 'treats' }; }; }
   };
 
   /* ======================= H8: CLOCK TOWER SQUARE (Math 1, chapter 8: Time & Calendar) ======================= */
@@ -266,7 +266,7 @@
         mastered: ['Remember everything from the Pie Shop', 'Build the memory verse, Proverbs 22:9'],
         objectives: ['Recall concepts and terms from Chapter 9'],
         mix: ['equal', 'halves', 'thirds', 'fourths', 'bigDen', 'whole', 'set', 'share', 'likely', 'anyFrac'],
-        worldview: 'He that giveth of his bread to the poor shall be blessed.' },
+        worldview: 'God blesses people who share their bread with the poor.' },
       { id: 'H9-8', num: 8, lesson: 74, title: 'Chapter Challenge', kind: 'boss', mastered: ['Show what you know about fractions', 'Earn a new piece for your boat!'],
         objectives: ['Demonstrate knowledge of Chapter 9 (chapter test)'],
         mix: ['equal', 'halves', 'thirds', 'fourths', 'bigDen', 'whole', 'set', 'share', 'likely', 'anyFrac'],

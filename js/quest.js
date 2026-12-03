@@ -1000,11 +1000,11 @@ var Quest = (function () {
       qs.stars = Math.max(qs.stars, stars);
       var firstPass = !qs.done; qs.done = true; qs.flagged = false;
       p.shells += shells;
-      if (firstPass && !p.preview) {
+      if (firstPass && !p.preview && !Store.timeMode(p)) {
         p.passedSinceToken = (p.passedSinceToken || 0) + 1;
         if (p.passedSinceToken >= Store.tokenEvery(p)) { if (Store.giveToken(p)) { p.passedSinceToken = 0; tokenMsg = 'You earned an Arcade Cove token!'; } }
       }
-      if ((Q.q.kind === 'review' || Q.q.kind === 'boss') && firstPass && !p.preview && Store.giveToken(p)) tokenMsg = 'You earned an Arcade Cove token!';
+      if ((Q.q.kind === 'review' || Q.q.kind === 'boss') && firstPass && !p.preview && !Store.timeMode(p) && Store.giveToken(p)) tokenMsg = 'You earned an Arcade Cove token!';
       if (p.preview && Q.q.kind === 'review') p.arcadeTokens = Math.max(p.arcadeTokens, 1);
       if (early) Q.isl.quests.forEach(function (oq) {
         var os = Store.questState(p, Q.isl.id, oq.id);

@@ -57,7 +57,14 @@ var App = (function () {
       if (!p || p.preview || current === 'title' || current === 'parent') return;
       if (document.visibilityState !== 'visible' || Date.now() - lastInput > 120000) return;
       if (current === 'arcade' || current === 'game' || current === 'maze') { var d = U.today(); p.arcadeTime = p.arcadeTime || {}; p.arcadeTime[d] = (p.arcadeTime[d] || 0) + 5; } // treat time, not school time
-      else Store.addTime(p, 5);
+      else {
+        Store.addTime(p, 5);
+        if (Store.timeTokenCheck(p)) {
+          Store.save(); Audio2.sfx('fanfare'); U.toast('🎟 You earned an Arcade token! Finish this quest, then go play.');
+          Audio2.speak('You earned an Arcade token! Finish this quest, then go play a game.', { who: 'parrot' });
+          try { var ab = document.querySelector('.arcadebtn'); if (ab) { ab.classList.add('pulse'); ab.classList.remove('notok'); ab.innerHTML = '🕹 Arcade Cove (' + p.arcadeTokens + ')'; } } catch (e) {}
+        }
+      }
       if (++tick % 6 === 0) Store.save();
       clock();
     }, 5000);

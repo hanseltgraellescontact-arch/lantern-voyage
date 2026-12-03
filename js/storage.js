@@ -104,6 +104,20 @@ var Store = (function () {
      2 lessons (about one a day) and at most 2 a day, so the arcade stays a treat. A parent can change both per child. */
   function tokenEvery(p) { var o = p.over || {}; return o.tokenEvery || (p.course === 'harbor' ? 2 : 3); }
   function tokenCap(p) { var o = p.over || {}; return o.tokenCap !== undefined && o.tokenCap !== null ? o.tokenCap : (p.course === 'harbor' ? 2 : 0); }
+  /* Time tokens (Lantern Voyage): one token after 30 minutes of school work today, another after 20 more (50), then the
+     same again (80, 100, ...). Arcade time never counts as work. A parent can change both numbers, or switch a child to lesson tokens. */
+  function timeMode(p) { var o = p.over || {}; return o.tokenMode ? o.tokenMode === 'time' : p.course !== 'harbor'; }
+  function tokenMins(p) { var o = p.over || {}; return [o.tokenFirst || 30, o.tokenBonus || 20]; }
+  function threshold(p, k) { var m = tokenMins(p), full = Math.floor((k - 1) / 2); return full * (m[0] + m[1]) + (k % 2 ? m[0] : m[0] + m[1]); }
+  function workMinutes(p) { return Math.floor((p.time[U.today()] || 0) / 60); }
+  function timeTokenCheck(p) {
+    if (!timeMode(p) || p.preview) return 0;
+    var t = U.today(); if (!p.timeTok || p.timeTok.date !== t) p.timeTok = { date: t, n: 0 };
+    var got = 0, mins = workMinutes(p), cap = tokenCap(p);
+    while (mins >= threshold(p, p.timeTok.n + 1) && !(cap && p.timeTok.n >= cap)) { p.timeTok.n++; p.arcadeTokens++; got++; }
+    return got;
+  }
+  function minutesToToken(p) { var t = U.today(), n = p.timeTok && p.timeTok.date === t ? p.timeTok.n : 0; return Math.max(1, threshold(p, n + 1) - workMinutes(p)); }
   function lessonsToToken(p) { return Math.max(1, tokenEvery(p) - (p.passedSinceToken || 0)); }
   function giveToken(p) {
     var t = U.today(); if (!p.tokensDay || p.tokensDay.date !== t) p.tokensDay = { date: t, n: 0 };
@@ -231,7 +245,7 @@ var Store = (function () {
     }).catch(function () { return []; });
   }
 
-  return { lessonsToToken: lessonsToToken, tokenEvery: tokenEvery, giveToken: giveToken, load: load, save: save, get: get, setting: setting, active: active, setActive: setActive, children: children, addChild: addChild,
+  return { timeMode: timeMode, timeTokenCheck: timeTokenCheck, minutesToToken: minutesToToken, tokenMins: tokenMins, lessonsToToken: lessonsToToken, tokenEvery: tokenEvery, giveToken: giveToken, load: load, save: save, get: get, setting: setting, active: active, setActive: setActive, children: children, addChild: addChild,
     islandState: islandState, questState: questState, addError: addError, countToday: countToday, countQuest: countQuest, recordSkill: recordSkill, skillState: skillState,
     addTime: addTime, minutesOn: minutesOn, todayStats: todayStats, goalDots: goalDots, minutesBetween: minutesBetween,
     exportAll: exportAll, exportProfile: exportProfile, importText: importText,

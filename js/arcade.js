@@ -8,6 +8,7 @@ var Arcade = (function () {
     'seventeen', 'eighteen', 'nineteen', 'twenty'];
   function stop() { running = false; if (raf) cancelAnimationFrame(raf); raf = null; document.onkeydown = null; document.onkeyup = null; }
 
+  var MORE = {}; // more games (arcade2.js) register here
   var GAMES = [
     { id: 'maze', name: 'Pearl Maze', skill: 'Addition facts', color: '#3b8fd9', blurb: 'Steer your sub through the reef and gobble pearls that make the target number.' },
     { id: 'catch', name: 'Lantern Catch', skill: 'Multiplication facts', color: '#f2a01e', blurb: 'Catch the falling lanterns that equal the target number.' },
@@ -37,6 +38,7 @@ var Arcade = (function () {
       blaster: '<ellipse cx="80" cy="38" rx="26" ry="14" fill="#ff8a3d" stroke="' + OL + '" stroke-width="3"/><path d="M106 38 l12 -10 v20z" fill="#ff8a3d" stroke="' + OL + '" stroke-width="3"/><text x="78" y="43" text-anchor="middle" font-weight="800" font-size="12">9−4</text><circle cx="40" cy="60" r="8" fill="#bfefff" stroke="' + OL + '" stroke-width="2"/>',
       hop: '<ellipse cx="60" cy="56" rx="38" ry="14" fill="#5fbf5f" stroke="' + OL + '" stroke-width="3"/><text x="60" y="61" text-anchor="middle" font-weight="800" font-size="12">3+5=8</text><circle cx="60" cy="28" r="12" fill="#7ccf5a" stroke="' + OL + '" stroke-width="3"/>',
       serpent: '<path d="M14 60 q20 -30 40 0 t40 0" stroke="#8d4fc2" stroke-width="12" fill="none" stroke-linecap="round"/><circle cx="96" cy="60" r="9" fill="#b48ef0" stroke="' + OL + '" stroke-width="3"/><text x="40" y="30" font-weight="800" font-size="14">4, 8, 12…</text>' }[g.id];
+    if (g.icon) icon = g.icon(young());
     var art = icon;
     if (young()) [['4, 8, 12…', '1, 2, 3…'], ['4×6', '5'], ['3+5=8', '● ● ●'], ['3+7', '2+3'], ['9−4', '1+2']].forEach(function (r) { art = art.split('>' + r[0] + '<').join('>' + r[1] + '<'); });
     icon = art;
@@ -48,10 +50,10 @@ var Arcade = (function () {
     var p = Store.active();
     root.innerHTML = '<div class="screen titlescreen">' + Art.titleScene() + '<div class="topbar"><button class="iconbtn" id="ax">←</button><h1 class="grow" style="color:#fff;text-shadow:0 3px 0 #0b4a73">🕹 Arcade Cove</h1>' +
       '<div class="pill">🎟 ' + (p.preview ? '∞' : p.arcadeTokens) + ' token' + (p.arcadeTokens === 1 ? '' : 's') + '</div></div>' +
-      '<div class="paperbox" style="max-width:1100px"><p style="font-size:1.1rem;margin-top:0">Pick a game! Each play uses one token. You earn a token every ' + Store.tokenEvery(p) + ' new lessons, and for passing a review. Each game practices a different math skill.</p>' +
+      '<div class="paperbox" style="max-width:1100px"><p style="font-size:1.1rem;margin-top:0">Pick a game! Each play uses one token. ' + (Store.timeMode(p) ? 'You earn a token after ' + Store.tokenMins(p)[0] + ' minutes of work, and another after ' + Store.tokenMins(p)[1] + ' more minutes.' : 'You earn a token every ' + Store.tokenEvery(p) + ' new lessons, and for passing a review.') + ' Each game practices a different math skill.</p>' +
       '<div class="cabinets">' + gameList().map(function (g, gi) {
         var locked = !p.preview && gi >= openCount(p);
-        return '<div class="cabinet' + (locked ? ' locked' : '') + '" style="border-color:' + g.color + '">' + cabinetArt(g) + '<h3>' + g.name + '</h3><div class="pill tiny" style="background:#fff7d6">' + g.skill + '</div><p>' + g.blurb + '</p>' +
+        return '<div class="cabinet' + (locked ? ' locked' : '') + '" style="border-color:' + g.color + '">' + cabinetArt(g) + '<h3>' + (g.fresh ? '<span class="pill tiny" style="background:#ffd23f">NEW</span> ' : '') + g.name + '</h3><div class="pill tiny" style="background:#fff7d6">' + g.skill + '</div><p>' + g.blurb + '</p>' +
           (locked ? '<div class="pill tiny">🔒 Opens when you finish another part of the harbor</div>' : '<button class="btn small" data-game="' + g.id + '"' + (p.preview || p.arcadeTokens > 0 ? '' : ' disabled') + '>▶ Play</button>') + '</div>';
       }).join('') + '</div></div></div>';
     U.$('#ax', root).onclick = function () { App.go(p.lastIsland ? 'island' : 'map', { id: p.lastIsland }); };
@@ -118,6 +120,7 @@ var Arcade = (function () {
   function label(ctx, t, x, y, size) { ctx.fillStyle = OL; ctx.font = 'bold ' + (size || 15) + 'px Trebuchet MS, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(t, x, y); }
 
   App.register('game', function (root, args) {
+    if (MORE[args.game]) { MORE[args.game](root, young()); return; }
     ({ catch: lanternCatch, blaster: bubbleBlaster, hop: lilyHop, serpent: seaSerpent })[args.game](root);
   });
 
@@ -392,5 +395,5 @@ var Arcade = (function () {
     });
   }
 
-  return { stop: stop, GAMES: GAMES };
+  return { stop: stop, GAMES: GAMES, GAMES_Y: GAMES_Y, MORE: MORE, young: young, loop: loop, setRunning: function (v) { running = v; } };
 })();

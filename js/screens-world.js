@@ -17,13 +17,19 @@ var World = (function () {
       '<div class="pill">' + Art.icon('shellcoin', 26) + '<span data-shells>' + p.shells + '</span></div>' +
       '<div class="spacer"></div>' + (opts.extra || '') +
       '<button class="btn small blue arcadebtn' + (p.arcadeTokens > 0 ? ' pulse' : ' notok') + '" data-arcade="1">🕹 Arcade Cove (' + p.arcadeTokens + ')' +
-        (p.arcadeTokens > 0 || p.preview ? '' : '<span class="tokhint">' + Store.lessonsToToken(p) + ' quest' + (Store.lessonsToToken(p) > 1 ? 's' : '') + ' to a token</span>') + '</button>' +
+        (p.arcadeTokens > 0 || p.preview ? '' : '<span class="tokhint">' + (Store.timeMode(p) ? Store.minutesToToken(p) + ' min to a token' : Store.lessonsToToken(p) + ' quest' + (Store.lessonsToToken(p) > 1 ? 's' : '') + ' to a token') + '</span>') + '</button>' +
       '<button class="btn small plain" data-ship="1">⚓ Shipyard</button><button class="btn small plain" data-log="1">📖 Logbook</button>' +
       '</div>';
   }
   /* Arcade door: open it with a token; without one, say how many lessons are left */
   function tokenGate(p, word) {
     if (p.arcadeTokens > 0 || p.preview) { Audio2.sfx('whoosh'); App.go('arcade'); return; }
+    if (Store.timeMode(p)) {
+      var mn = Store.minutesToToken(p);
+      U.toast('🕹 ' + mn + ' more minute' + (mn > 1 ? 's' : '') + ' of work until your next Arcade token!'); Audio2.sfx('gentle');
+      Audio2.speak('Keep working! ' + mn + ' more minute' + (mn > 1 ? 's' : '') + ', and you will earn an Arcade token!', { who: 'parrot' });
+      return;
+    }
     var n = Store.lessonsToToken(p), w = n + ' more ' + word + (n > 1 ? 's' : '');
     U.toast('🕹 ' + w + ' until your next Arcade token!'); Audio2.sfx('gentle');
     Audio2.speak((n === 1 ? 'Just one more ' + word : w) + ', and you will earn an Arcade token!', { who: 'parrot' });

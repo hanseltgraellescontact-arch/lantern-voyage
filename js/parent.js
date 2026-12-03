@@ -91,7 +91,7 @@ var Parent = (function () {
     if (hb) html += readinessReport(p);
     Object.keys(CONTENT.islands).filter(function (id) { return (CONTENT.islands[id].course || 'voyage') === (p.course || 'voyage'); }).forEach(function (id) {
       var isl = CONTENT.islands[id];
-      html += '<h3>' + isl.name + ' <span class="muted" style="font-size:.85rem">' + isl.bju + '</span>' + (Store.islandState(p, id).lit ? ' 🏮 lit' : '') + '</h3>';
+      html += '<h3>' + isl.name + ' <span class="muted" style="font-size:.85rem">' + isl.bju + '</span>' + (Store.islandState(p, id).lit ? ' 🏮 lit' : '') + ' <button class="btn small noprint" data-master="' + id + '" title="Every lesson in this chapter, with all questions and answers">📘 Chapter master sheet</button></h3>';
       html += '<p class="muted" style="margin:2px 0 6px">Stars: ★★★ = 90%+ · ★★ = 85–89% (passed) · "not yet" = tried but under 85%. Lighthouse Challenge needs 90%. Mastery of skills is tracked separately below.</p>';
       html += '<table class="grid"><tr><th>#</th><th>Quest</th><th>BJU lesson</th><th>Stars</th><th>Best</th><th>Last</th><th>Tries</th><th class="noprint">Actions</th></tr>';
       isl.quests.forEach(function (q) {
@@ -168,6 +168,7 @@ var Parent = (function () {
         });
       };
     });
+    U.$$('[data-master]', body).forEach(function (b) { b.onclick = function () { MasterSheet.open(b.getAttribute('data-master')); }; });
     U.$$('[data-paper]', body).forEach(function (b) { b.onclick = function () { var a = b.getAttribute('data-paper').split('|'); printPractice(a[0], a[1], p); }; });
     U.$$('[data-repre]', body).forEach(function (b) { b.onclick = function () { var st = Store.islandState(p, b.getAttribute('data-repre')); st.pretestDone = false; Store.save(); U.toast('The Lighthouse Check is ready to take again.'); }; });
     Store.listRecordings(p.id).then(function (all) {
@@ -294,6 +295,7 @@ var Parent = (function () {
     });
     opts += '</optgroup>';
     var o = p.over || {};
+    function tsel(id, list, cur) { return '<select id="' + id + '" class="textin" style="max-width:240px;display:block">' + list.map(function (x) { return '<option value="' + x[0] + '"' + (String(cur) === String(x[0]) ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>'; }
     function sel(id, list, val, fmt) { return '<select id="' + id + '" class="textin" style="max-width:240px"><option value="">Default: ' + fmt(Store.setting(Object.assign({}, p, { over: {} }), id === 'ogoal' ? 'sessionGoal' : id === 'omax' ? 'maxMinutes' : 'dailyLimit')) + '</option>' +
       list.map(function (n) { return '<option value="' + n + '"' + (val === n ? ' selected' : '') + '>' + fmt(n) + '</option>'; }).join('') + '</select>'; }
     var mins = function (n) { return n ? n + ' minutes' : 'no limit'; }, qn = function (n) { return n ? n + ' quest' + (n > 1 ? 's' : '') : 'no limit'; };
@@ -310,7 +312,9 @@ var Parent = (function () {
       '<div class="muted">Daily goal</div>' + sel('ogoal', [1, 2, 3, 4, 5], o.sessionGoal, qn) +
       '<div class="muted">Daily time limit</div>' + sel('omax', [0, 15, 20, 25, 30, 35, 40, 45, 50, 60], o.maxMinutes, mins) +
       (hb ? '' : '<div class="muted">Most quests per day</div>' + sel('olim', [0, 1, 2, 3, 4, 5], o.dailyLimit, qn)) + '</div>' +
-      '<div><div class="label">Arcade tokens</div><div class="muted">One token every</div><select id="otok" class="textin" style="max-width:240px">' +
+      '<div><div class="label">Arcade tokens</div><div class="muted">Earn tokens by</div>' + tsel('omode', [['time', 'minutes of work'], ['lessons', 'lessons passed']], o.tokenMode || (hb ? 'lessons' : 'time')) +
+        '<div class="muted">Time: first token after, then one more after</div>' + tsel('ofirst', [15, 20, 25, 30, 40, 45].map(function (n) { return [n, n + ' minutes']; }), o.tokenFirst || 30) + tsel('obonus', [10, 15, 20, 25, 30].map(function (n) { return [n, n + ' more minutes']; }), o.tokenBonus || 20) +
+        '<div class="muted">Lessons: one token every</div><select id="otok" class="textin" style="max-width:240px">' +
         [[null, 'Default: ' + (hb ? 2 : 3) + ' new lessons'], [1, '1 new lesson'], [2, '2 new lessons'], [3, '3 new lessons'], [4, '4 new lessons']].map(function (x) { return '<option value="' + (x[0] === null ? '' : x[0]) + '"' + ((o.tokenEvery || null) === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' +
         '<div class="muted">Most tokens per day</div><select id="ocap" class="textin" style="max-width:240px">' +
         [[null, 'Default: ' + (hb ? '2' : 'no limit')], [1, '1'], [2, '2'], [3, '3'], [0, 'no limit']].map(function (x) { var cur = o.tokenCap === undefined ? null : o.tokenCap; return '<option value="' + (x[0] === null ? '' : x[0]) + '"' + (cur === x[0] ? ' selected' : '') + '>' + x[1] + '</option>'; }).join('') + '</select>' +
@@ -336,6 +340,10 @@ var Parent = (function () {
       });
     };
     U.$$('[name=order]', body).forEach(function (r) { r.onchange = function () { p.freePlay = this.value === 'free'; logAdmin(p, 'Lesson order: ' + (p.freePlay ? 'free choice' : 'in order')); Store.save(); U.toast(p.freePlay ? 'Every built lesson is open.' : 'Lessons open in order again.'); }; });
+    [['omode', 'tokenMode'], ['ofirst', 'tokenFirst'], ['obonus', 'tokenBonus']].forEach(function (a) {
+      var el = U.$('#' + a[0], body); if (!el) return;
+      el.onchange = function () { p.over = p.over || {}; p.over[a[1]] = a[0] === 'omode' ? this.value : +this.value; logAdmin(p, 'Arcade tokens: ' + a[1] + ' = ' + this.value); Store.save(); U.toast('Saved for ' + p.name + '.'); };
+    });
     [['ogoal', 'sessionGoal'], ['omax', 'maxMinutes'], ['olim', 'dailyLimit'], ['otok', 'tokenEvery'], ['ocap', 'tokenCap']].forEach(function (a) {
       var el = U.$('#' + a[0], body); if (!el) return;
       el.onchange = function () { p.over = p.over || {}; p.over[a[1]] = this.value === '' ? null : +this.value; logAdmin(p, 'Limit changed: ' + a[1] + ' = ' + (this.value === '' ? 'same as Settings' : this.value)); Store.save(); U.toast('Saved for ' + p.name + '.'); };

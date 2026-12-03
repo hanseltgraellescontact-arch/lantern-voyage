@@ -219,7 +219,7 @@
     var x = R(0, 6), y = R(0, 6), pts = [[x, y]];
     while (pts.length < 3) { var p = [R(0, 6), R(0, 6)]; if (!pts.some(function (q) { return q[0] === p[0] && q[1] === p[1]; })) pts.push(p); }
     var marks = ['🐢', '⭐', '🐚'], i = R(0, 2), right = '(' + pts[i][0] + ', ' + pts[i][1] + ')', sw = '(' + pts[i][1] + ', ' + pts[i][0] + ')';
-    var opts = U.uniq([right, sw, '(' + pts[(i + 1) % 3][0] + ', ' + pts[(i + 1) % 3][1] + ')']); while (opts.length < 3) opts.push('(' + (pts[i][0] + 1) + ', ' + pts[i][1] + ')');
+    var opts = U.uniq([right, sw, '(' + pts[(i + 1) % 3][0] + ', ' + pts[(i + 1) % 3][1] + ')', '(' + pts[(i + 2) % 3][0] + ', ' + pts[(i + 2) % 3][1] + ')', '(' + (pts[i][0] + 1) + ', ' + pts[i][1] + ')', '(' + pts[i][0] + ', ' + (pts[i][1] + 1) + ')']).slice(0, 3);
     var W = 300, c = 40, s = '<svg viewBox="0 0 ' + W + ' ' + W + '" width="280" aria-hidden="true">';
     for (var k = 0; k <= 6; k++) s += '<path d="M' + (30 + k * c) + ' 10 V' + (30 + 6 * c - 20 + 20) + ' M30 ' + (10 + k * c) + ' H' + (30 + 6 * c) + '" stroke="#dde3ea"/><text x="' + (30 + k * c) + '" y="' + (W - 2) + '" text-anchor="middle" font-size="13" fill="#e5533d">' + k + '</text><text x="16" y="' + (10 + (6 - k) * c + 5) + '" text-anchor="middle" font-size="13" fill="#3b6bd9">' + k + '</text>';
     s += '<path d="M30 10 V' + (10 + 6 * c) + ' H' + (30 + 6 * c) + '" stroke="#2b2a3a" stroke-width="2.5" fill="none"/>';

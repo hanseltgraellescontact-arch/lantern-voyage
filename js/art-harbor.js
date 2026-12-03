@@ -272,6 +272,18 @@
     /* Granny Mae, the Pie Shop: bakes pies and cuts them into fair pieces */
     mae: { skin: '#8a5a3c', hair: '#e8e8e8', top: '#b48ef0', hat: 'bun', glasses: true, apron: '#fff6e0',
       hold: '<ellipse cx="184" cy="232" rx="24" ry="12" fill="#e0a85a"' + O4 + '/><path d="M184 232 l-20 -2 M184 232 l18 -6 M184 232 l2 10" stroke="#a8692a" stroke-width="2"/>' },
+    /* Capitán Rafael, Big Number Bay: a cargo ship captain */
+    rafael: { skin: '#b07a52', hair: '#1e1410', top: '#ffffff', hat: 'cap', hatCol: '#22335e', beard: '#1e1410', pants: '#22335e',
+      hold: '<rect x="158" y="216" width="40" height="34" fill="#c98a3a" stroke="' + O + '" stroke-width="3"/><path d="M158 228 h40 M178 216 v34" stroke="#8d5730" stroke-width="2"/>' },
+    /* Doña Isabel, Times Town: the gardener who plants in rows */
+    isabel: { skin: '#e0b48c', hair: '#6b3d1e', top: '#36b37e', hat: 'scarf', hatCol: '#ff8fb1', long: true, apron: '#d8ad75',
+      hold: '<path d="M176 250 v-26" stroke="#2f8a4a" stroke-width="4"/><circle cx="176" cy="218" r="9" fill="#ff8fb1"' + O3 + '/><circle cx="176" cy="218" r="3" fill="#ffd23f"/>' },
+    /* Hermano Lucas, Divide Dock: runs the mission boat */
+    lucas: { skin: '#8a5a3c', hair: '#1a1210', top: '#ffb020', glasses: false, beard: '#1a1210', pants: '#3a4a6b',
+      hold: '<rect x="158" y="214" width="38" height="36" rx="4" fill="#9fd0ff" stroke="' + O + '" stroke-width="3"/><path d="M170 232 h14 M177 225 v14" stroke="#e5533d" stroke-width="4"/>' },
+    /* Skater Grace, Ice Pond: teaches the children to skate */
+    grace: { skin: '#f0c8a0', hair: '#c0602a', top: '#9fd0ff', hat: 'scarf', hatCol: '#e5533d', long: true, pants: '#22335e',
+      hold: '<path d="M160 246 h34 q6 0 6 -6" stroke="#8a8f99" stroke-width="4" fill="none"/><path d="M164 228 h26 v16 h-26z" fill="#ffffff" stroke="' + O + '" stroke-width="3"/>' },
     /* Baker Hannah, Bakery Row: bakes bread for the harbor and gives some away */
     hannah: { skin: '#f3d2b3', hair: '#e0b04a', top: '#ff8fb1', hat: 'chef', long: true, apron: '#ffffff',
       hold: '<ellipse cx="184" cy="232" rx="24" ry="13" fill="#d99a4e"' + O4 + '/><path d="M170 228 l6 -4 M182 226 l6 -4 M194 228 l6 -4" stroke="#a8692a" stroke-width="3"/>' }

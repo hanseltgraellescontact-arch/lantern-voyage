@@ -528,3 +528,13 @@ body.g1 input{-webkit-user-select:text;user-select:text}
 .conceptkey .numline { max-width: 100%; }
 .sessclock { position: fixed; top: 4px; right: 6px; z-index: 60; background: rgba(43,42,58,.82); color: #fff; font-weight: 800; font-size: .85rem; padding: 3px 10px; border-radius: 999px; pointer-events: none; }
 .sessclock.inbar { position: static; align-self: center; white-space: nowrap; margin-left: 2px; }
+/* touch-screen hotfix: dragging and held buttons must never turn into a page scroll (a later "manipulation" rule had overridden this);
+   no text selection or long-press callouts in play; hover effects only with a real mouse */
+.dragit,.sitem.dragit,.citem.dragit,button.dragit{touch-action:none}
+.dpad button{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.screen{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.screen.paper,.screen input,.screen textarea,.screen select{-webkit-user-select:text;user-select:text}
+@media (hover:none){
+  .btn:hover,.map-island:hover .isle-body,.levelmap .stop:hover,.townmap .district:hover,.shadeable:hover{filter:none;opacity:1}
+  .profile-card:hover,.visual.tappable .g1item:hover{transform:none}
+}

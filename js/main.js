@@ -94,3 +94,6 @@ var App = (function () {
 })();
 
 window.addEventListener('DOMContentLoaded', App.start);
+
+// a long press on a touch screen opens the right-click menu and interrupts a drag or a held button
+document.addEventListener('contextmenu', function (e) { var t = e.target; if (!(t.closest && t.closest('input, textarea, .paper'))) e.preventDefault(); });

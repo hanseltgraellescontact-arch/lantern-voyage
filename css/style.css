@@ -653,3 +653,13 @@ body.g1 input{-webkit-user-select:text;user-select:text}
 html.fitted,html.fitted body{overflow:hidden}
 .board .visual:empty{display:none}
 .dragit,.sitem.dragit,.citem.dragit,button.dragit{touch-action:none} /* a later "manipulation" rule let the browser scroll instead of drag on touch screens */
+/* touch screens: controls that are held or dragged must never turn into a page scroll; no text selection or long-press callouts in play;
+   hover effects only where there is a real mouse, so nothing stays "stuck" enlarged after a tap */
+.dpad button,.clockbox,.clockbox svg{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.screen{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.screen input,.screen textarea,.screen select,.screen [contenteditable]{-webkit-user-select:text;user-select:text}
+@media (hover:none){
+  .btn:hover,.map-island:hover .isle-body,.levelmap .stop:hover,.townmap .district:hover,.shadeable:hover{filter:none;opacity:1}
+  .profile-card:hover,.visual.tappable .g1item:hover{transform:none}
+}
+.screen.paper{-webkit-user-select:text;user-select:text}

@@ -87,7 +87,7 @@ var Arcade = (function () {
     U.$$('[data-d]', root).forEach(function (b) {
       var k = b.getAttribute('data-d');
       b.onpointerdown = function (e) { e.preventDefault(); held[k] = true; taps.push(k); };
-      b.onpointerup = b.onpointerleave = function () { held[k] = false; };
+      b.onpointerup = b.onpointerleave = b.onpointercancel = function () { held[k] = false; }; // cancel too, or a touch-screen slip leaves the player running
     });
     var timer = null;
     var api = {

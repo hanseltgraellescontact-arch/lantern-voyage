@@ -30,6 +30,8 @@ var App = (function () {
   window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
   try { new MutationObserver(function () { if (!fitBusy && FIT[current]) fitSoon(); }).observe(document.getElementById('app'), { childList: true, subtree: true }); } catch (e) {}
   window.addEventListener('load', fitSoon);
+  // a long press on a touch screen opens the right-click menu (Windows, Chromebooks) and interrupts a drag or a held button
+  document.addEventListener('contextmenu', function (e) { var t = e.target; if (!(t.closest && t.closest('input, textarea, .paper'))) e.preventDefault(); });
 
   function go(name, args) {
     var p0 = Store.active(), harbor = !!(p0 && p0.course === 'harbor');

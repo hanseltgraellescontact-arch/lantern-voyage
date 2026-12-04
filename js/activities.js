@@ -416,7 +416,7 @@ var Act = (function () {
   /* ---------- clock: put the short hand on the hour ---------- */
   function clockset(host, sp, onDone) {
     var list = sp.hours.slice(), k = 0;
-    var stage = frame(host, 'Set the clock', '<div class="center" id="clk"></div><div class="g1num center" id="ct"></div><p class="center muted" style="margin:0">Tap a number, or drag around the clock, to move the short red hand.</p>');
+    var stage = frame(host, 'Set the clock', '<div class="center clockbox" id="clk"></div><div class="g1num center" id="ct"></div><p class="center muted" style="margin:0">Tap a number, or drag around the clock, to move the short red hand.</p>');
     function draw(h) {
       var s = '<svg viewBox="0 0 200 200" width="300" height="300" class="clockset"><circle cx="100" cy="100" r="92" fill="#fff" stroke="#2b2a3a" stroke-width="5"/>';
       for (var i = 1; i <= 12; i++) { var a = (i / 12) * 2 * Math.PI - Math.PI / 2, x = 100 + Math.cos(a) * 72, y = 100 + Math.sin(a) * 72; s += '<g class="hr" data-h="' + i + '"><circle cx="' + x + '" cy="' + y + '" r="15" fill="#fff8e0" stroke="#e8c27a" stroke-width="2"/><text x="' + x + '" y="' + (y + 7) + '" text-anchor="middle" font-size="20" font-weight="800">' + i + '</text></g>'; }

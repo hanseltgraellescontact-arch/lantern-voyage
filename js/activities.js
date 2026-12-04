@@ -39,16 +39,40 @@ var Act = (function () {
   }
   /* "Watch me do the first one": after the instructions, the game moves the first piece itself, slowly,
      with a pointing hand, then says "Now you try!" (I do, then you do.) */
-  function teachFirst(host, text, pickDemo) {
-    var stage = U.$('.actstage', host);
+  /* Help fades: the first time a child meets an activity of a kind, it is explained slowly and the game does the first piece
+     ("Watch me do the first one"). After he has finished one of that kind, the next ones only ask the question, so he can get
+     right to work; "🔊 Again" still gives the full explanation. While an explanation plays, "I'm ready!" skips it. */
+  var cur = { key: '', seen: 0 };
+  function cap(t) { return t.charAt(0).toUpperCase() + t.slice(1); }
+  function seenKind(sp) { var p = Store.active(); if (!p) return 0; p.actSeen = p.actSeen || {}; return p.actSeen[kindKey(sp)] || 0; }
+  function kindKey(sp) { return sp.type + (sp.mode ? ':' + sp.mode : ''); }
+  function readyBtn(host, onSkip) {
+    var f = U.$('.actfoot', host); if (!f || U.$('#actready', host)) return function () {};
+    var b = document.createElement('button'); b.className = 'btn green'; b.id = 'actready'; b.textContent = "I'm ready!";
+    b.onclick = function () { Audio2.stop(); onSkip(); gone(); }; f.appendChild(b);
+    function gone() { if (b.parentNode) b.parentNode.removeChild(b); }
+    return gone;
+  }
+  function teachFirst(host, text, pickDemo, short) {
+    var stage = U.$('.actstage', host), skipped = false;
+    if (cur.seen > 0 && short) { say(cap(short)); return Promise.resolve(); } // he has done this kind before: just ask
     stage.classList.add('demoing');
-    setTimeout(function () { stage.classList.remove('demoing'); }, 14000); // safety: never keep the pieces locked for long
+    var unlock = function () { stage.classList.remove('demoing'); };
+    var hide = readyBtn(host, function () { skipped = true; unlock(); });
+    setTimeout(unlock, 14000); // safety: never keep the pieces locked for long
     return say(text).then(function () {
+      if (skipped) return;
       var d = pickDemo && pickDemo();
       if (!d || !d[0] || !d[1] || !document.body.contains(d[0])) return;
-      return say('Watch me do the first one.').then(function () { return demoMove(d[0], d[1]); }).then(function () { return new Promise(function (r) { setTimeout(r, 1200); }); })
-        .then(function () { return say('Now you try!'); });
-    }).then(function () { stage.classList.remove('demoing'); }, function () { stage.classList.remove('demoing'); });
+      return say('Watch me do the first one.').then(function () { if (!skipped) return demoMove(d[0], d[1]); }).then(function () { if (!skipped) return new Promise(function (r) { setTimeout(r, 1200); }); })
+        .then(function () { if (!skipped) return say('Now you try!'); });
+    }).then(function () { unlock(); hide(); }, function () { unlock(); hide(); });
+  }
+  /* the same for activities that only talk (no demo piece) */
+  function intro2(host, text, short) {
+    if (cur.seen > 0 && short) return say(cap(short));
+    var hide = readyBtn(host, function () {});
+    return say(text).then(hide, hide);
   }
   function demoMove(el, target) {
     return new Promise(function (res) {
@@ -60,6 +84,8 @@ var Act = (function () {
     });
   }
   function finish(host, msg, onDone) {
+    try { var p = Store.active(); if (p && cur.key && !p.preview) { p.actSeen = p.actSeen || {}; p.actSeen[cur.key] = (p.actSeen[cur.key] || 0) + 1; Store.save(); } } catch (e) {}
+    var rb = U.$('#actready', host); if (rb) rb.parentNode.removeChild(rb);
     Audio2.sfx('star');
     var f = U.$('.actfoot', host);
     f.innerHTML = '<div class="feedback good" style="flex:1">⭐ ' + U.esc(msg) + '</div><button class="btn big green" id="actnext">Next →</button>';
@@ -104,7 +130,7 @@ var Act = (function () {
     function hook(d) { drag(d, { targets: function () { return [bin]; }, onDrop: function () { put(d); return true; }, onTap: put }); }
     spawn();
     var intro = th.verb + ' Let\'s count to ' + word(goal) + (step > 1 ? ' by ' + word(step) + 's' : '') + (from ? ', starting at ' + word(from) : '') + '!';
-    teachFirst(host, intro, function () { var it = U.$('.citem', host); return it && [it, U.$('#bin', host)]; }); U.$('[data-again]', host).onclick = function () { say(intro); };
+    teachFirst(host, intro, function () { var it = U.$('.citem', host); return it && [it, U.$('#bin', host)]; }, 'Count to ' + word(goal) + (step > 1 ? ' by ' + word(step) + 's' : '') + '!'); U.$('[data-again]', host).onclick = function () { say(intro); };
   }
 
   /* ---------- trace and write numbers ---------- */
@@ -162,7 +188,8 @@ var Act = (function () {
       });
       bindInk(); window.__trace = { checkpoints: checkpoints };
       var intro = (write ? 'Write the number ' : 'Trace the number ') + word(n) + '. ' + (ds.length > 1 ? 'First the ' + word(ds[0]) + ', then the ' + word(ds[1]) + '. ' : HOW[ds[0]]);
-      say(intro); U.$('[data-again]', host).onclick = function () { say(intro); };
+      if (k === 0) intro2(host, intro, (write ? 'Write the number ' : 'Trace the number ') + word(n) + '.'); else say((write ? 'Write the number ' : 'Trace the number ') + word(n) + '.');
+      U.$('[data-again]', host).onclick = function () { say(intro); };
     }
     function bindInk() {
       var svg = U.$('#tsvg', box), ink = U.$('#ink', box), d = '';
@@ -241,7 +268,7 @@ var Act = (function () {
         } });
     });
     var intro = sp.say || 'Drag each one to where it belongs.';
-    teachFirst(host, intro, function () { var it = U.$('#spool .sitem', host); return it && [it, U.$('.sbin[data-b="' + it.getAttribute('data-k') + '"]', host)]; }); U.$('[data-again]', host).onclick = function () { say(intro); };
+    teachFirst(host, intro, function () { var it = U.$('#spool .sitem', host); return it && [it, U.$('.sbin[data-b="' + it.getAttribute('data-k') + '"]', host)]; }, sp.short || (sp.title ? sp.title + '!' : 'Sort them!')); U.$('[data-again]', host).onclick = function () { say(intro); };
   }
 
   /* ---------- ten-frame: make a number with counters ---------- */
@@ -272,7 +299,7 @@ var Act = (function () {
       else { Audio2.sfx('gentle'); say('You have ' + word(have) + '. That is too many. Tap start over and try again.'); }
     };
     var intro = sp.say || (sp.mode === 'ten' ? 'There are ' + word(fill) + ' ducks. Add ducks until the ten-frame is full. Then press done.' : 'Put ' + word(goal) + ' ' + (kind === 'duck' ? 'ducks' : 'counters') + (goal > 10 ? ' in the ten-frames. Fill the first one all the way to ten, then keep going.' : ' in the ten-frame.') + ' Then press done.');
-    teachFirst(host, intro, function () { var it = U.$('.tfsupply .sitem', host); return it && [it, U.$('#tf', host)]; }); U.$('[data-again]', host).onclick = function () { say(intro); };
+    teachFirst(host, intro, function () { var it = U.$('.tfsupply .sitem', host); return it && [it, U.$('#tf', host)]; }, sp.mode === 'ten' ? 'Make ten!' : 'Show ' + word(goal) + '.'); U.$('[data-again]', host).onclick = function () { say(intro); };
   }
 
   /* ---------- adding: load ducks from two docks into the boat ---------- */
@@ -300,7 +327,7 @@ var Act = (function () {
       setTimeout(function () { U.$('#eq', stage).textContent = a + ' + ' + b + ' = ' + (a + b); finish(host, word(a) + ' plus ' + word(b) + ' equals ' + word(a + b) + '!', onDone); }, 800);
     }
     var intro = word(a) + ' yellow ducks and ' + word(b) + ' orange ducks want a boat ride. Tap a yellow duck to put all the yellow ducks in the boat. Then count on with the orange ducks!';
-    teachFirst(host, intro, function () { var it = U.$('.dock .sitem', host); return it && [it, U.$('#boat', host)]; }); U.$('[data-again]', host).onclick = function () { say(intro); };
+    teachFirst(host, intro, function () { var it = U.$('.dock .sitem', host); return it && [it, U.$('#boat', host)]; }, word(a) + ' and ' + word(b) + '. How many in the boat?'); U.$('[data-again]', host).onclick = function () { say(intro); };
   }
 
   /* ---------- taking away: some ducks swim away ---------- */
@@ -326,7 +353,7 @@ var Act = (function () {
       }, 600);
     }
     var intro = sp.say || ('There are ' + word(a) + ' ducks in the boat. ' + word(b) + ' ducks swim away. Drag ' + word(b) + ' ducks into the water.');
-    teachFirst(host, intro, function () { var it = U.$('#bi .sitem', host); return it && [it, U.$('#water', host)]; }); U.$('[data-again]', host).onclick = function () { say(intro); };
+    teachFirst(host, intro, function () { var it = U.$('#bi .sitem', host); return it && [it, U.$('#water', host)]; }, word(a) + ' take away ' + word(b) + '.'); U.$('[data-again]', host).onclick = function () { say(intro); };
   }
 
   /* ---------- line up: first, second, third… or put things in order ---------- */
@@ -369,7 +396,7 @@ var Act = (function () {
       finish(host, msg, onDone);
     }
     var intro = 'Give each fish one worm. Drag a worm under each fish. Then we will see which group has more.';
-    say(intro); U.$('[data-again]', host).onclick = function () { say(intro); };
+    intro2(host, intro, 'One worm for each fish!'); U.$('[data-again]', host).onclick = function () { say(intro); };
   }
 
   /* ---------- pairs: even and odd ---------- */
@@ -389,7 +416,7 @@ var Act = (function () {
       }, 600);
     }
     var intro = 'Put the ' + word(n) + ' fish in pairs, two in each box. Does every fish get a partner?';
-    teachFirst(host, intro, function () { var it = U.$('#ppool .sitem', host); return it && [it, U.$('.pbox', host)]; }); U.$('[data-again]', host).onclick = function () { say(intro); };
+    teachFirst(host, intro, function () { var it = U.$('#ppool .sitem', host); return it && [it, U.$('.pbox', host)]; }, 'Make pairs!'); U.$('[data-again]', host).onclick = function () { say(intro); };
   }
 
   /* ---------- pattern: what comes next? ---------- */
@@ -410,7 +437,7 @@ var Act = (function () {
     }
     U.$$('.beadsrc', stage).forEach(hook);
     var intro = 'Look at the beads: ' + seq.slice(0, shown).join(', ') + '. What comes next? Drag the right bead.';
-    say(intro); U.$('[data-again]', host).onclick = function () { say(intro); };
+    intro2(host, intro, 'What comes next?'); U.$('[data-again]', host).onclick = function () { say(intro); };
   }
 
   /* ---------- clock: put the short hand on the hour ---------- */
@@ -426,7 +453,7 @@ var Act = (function () {
     }
     function ask() {
       var h = list[k]; U.$('#clk', stage).innerHTML = draw(0); stage.setAttribute('data-want', h); U.$('#ct', stage).textContent = h + ':00';
-      var t = 'The long hand is on the twelve. Move the short hand to the ' + word(h) + ' to make it ' + word(h) + ' o\'clock.';
+      var t = cur.seen > 0 || k > 0 ? 'Make it ' + word(h) + ' o\'clock.' : 'The long hand is on the twelve. Move the short hand to the ' + word(h) + ' to make it ' + word(h) + ' o\'clock.';
       say(t); U.$('[data-again]', host).onclick = function () { say(t); };
       var box = U.$('#clk', stage), busy = false;
       function hourAt(e) { var sv = U.$('svg', box), r = sv.getBoundingClientRect(), dx = e.clientX - (r.left + r.width / 2), dy = e.clientY - (r.top + r.height / 2);
@@ -459,7 +486,7 @@ var Act = (function () {
         } });
     });
     var intro = sp.say || 'Put them in order. Touch a card to hear it.';
-    teachFirst(host, intro, function () { var it = U.$('#qpool .sitem[data-i="0"]', host); return it && [it, U.$('.sqslot', host)]; }); U.$('[data-again]', host).onclick = function () { say(intro); };
+    teachFirst(host, intro, function () { var it = U.$('#qpool .sitem[data-i="0"]', host); return it && [it, U.$('.sqslot', host)]; }, sp.short || (sp.title ? sp.title + '!' : 'Put them in order!')); U.$('[data-again]', host).onclick = function () { say(intro); };
   }
 
   /* ---------- build an addition sentence with number and sign cards ---------- */
@@ -487,7 +514,7 @@ var Act = (function () {
     U.$$('.sentcard', stage).forEach(function (el) { drag(el, { targets: function () { return slot() ? [slot()] : []; }, onTap: place, onDrop: function () { return place(el); } }); });
     var intro = sp.say || (sp.given ? sp.given.replace('+', 'plus').replace('=', 'equals') + '. Turn it around! Build the sentence with the numbers switched.' :
       'There ' + (a === 1 ? 'is one white duck' : 'are ' + word(a) + ' white ducks') + ' and ' + word(b) + ' brown duck' + (b === 1 ? '' : 's') + '. Build the addition sentence. Tap the cards in order.');
-    teachFirst(host, intro, function () { var it = U.$('.sentcard[data-t="' + parts[0] + '"]', host); return it && [it, U.$('.sentslot[data-i="0"]', host)]; }); U.$('[data-again]', host).onclick = function () { say(intro); };
+    teachFirst(host, intro, function () { var it = U.$('.sentcard[data-t="' + parts[0] + '"]', host); return it && [it, U.$('.sentslot[data-i="0"]', host)]; }, sp.given ? 'Turn it around!' : 'Build the number sentence!'); U.$('[data-again]', host).onclick = function () { say(intro); };
   }
 
   /* ---------- fair share: put the treats on the plates so every friend gets the same ---------- */
@@ -509,7 +536,7 @@ var Act = (function () {
     }
     U.$$('#pile .sitem', stage).forEach(function (d) { drag(d, { targets: function () { return pl; }, onTap: function () { put(d); }, onDrop: function (t) { return put(d, t); } }); });
     var intro = sp.say || ('Share ' + word(total) + ' ' + thing + ' with ' + word(plates) + ' friends. Every friend gets the same. Drag each one to a plate, or tap it.');
-    teachFirst(host, intro, function () { var it = U.$('#pile .sitem', host); return it && [it, pl[0]]; }); U.$('[data-again]', host).onclick = function () { say(intro); };
+    teachFirst(host, intro, function () { var it = U.$('#pile .sitem', host); return it && [it, pl[0]]; }, 'Share ' + word(total) + ' with ' + word(plates) + ' friends.'); U.$('[data-again]', host).onclick = function () { say(intro); };
   }
 
   /* ---------- follow the steps: move the boat by doing each arrow step in order (coding) ---------- */
@@ -539,10 +566,10 @@ var Act = (function () {
       else say(DIR[c][3]);
     }; });
     var intro = 'Follow the code, one step at a time! Tap the arrow buttons in the same order as the code, to sail the boat to the fish.';
-    start(); say(intro); U.$('[data-again]', host).onclick = function () { say(intro); };
+    start(); intro2(host, intro, 'Follow the code!'); U.$('[data-again]', host).onclick = function () { say(intro); };
   }
 
   var TYPES = { sentence: sentence, sequence: sequence, catch: catchCount, trace: trace, sort: sort, tenframe: tenframe, join: join, takeaway: takeaway, lineup: lineup, match: match, pairs: pairs, pattern: pattern, clock: clockset, fairshare: fairshare, steps: steps };
-  function run(host, spec, onDone) { var s = typeof spec === 'function' ? spec() : spec; TYPES[s.type](host, s, onDone); }
+  function run(host, spec, onDone) { var s = typeof spec === 'function' ? spec() : spec; cur = { key: kindKey(s), seen: seenKind(s) }; TYPES[s.type](host, s, onDone); }
   return { run: run, TYPES: TYPES, DIG: DIG, HOW: HOW, THEMES: THEMES };
 })();

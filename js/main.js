@@ -30,10 +30,18 @@ var App = (function () {
   window.addEventListener('orientationchange', function () { setTimeout(fit, 300); });
   try { new MutationObserver(function () { if (!fitBusy && FIT[current]) fitSoon(); }).observe(document.getElementById('app'), { childList: true, subtree: true }); } catch (e) {}
   window.addEventListener('load', fitSoon);
+  // if anything breaks inside a quest step, a "Keep going" button appears so the lesson is never stuck (activities have their own Skip)
+  window.addEventListener('error', function () {
+    if (current !== 'quest' || document.getElementById('keepgoing') || document.getElementById('actskip')) return;
+    var b = document.createElement('button'); b.id = 'keepgoing'; b.className = 'btn big green keepgoing'; b.textContent = 'Keep going ⏭';
+    b.onclick = function () { b.remove(); try { Audio2.stop(); } catch (e) {} try { Quest.skipStep(); } catch (e) { App.go('map'); } };
+    document.body.appendChild(b);
+  });
   // a long press on a touch screen opens the right-click menu (Windows, Chromebooks) and interrupts a drag or a held button
   document.addEventListener('contextmenu', function (e) { var t = e.target; if (!(t.closest && t.closest('input, textarea, .paper'))) e.preventDefault(); });
 
   function go(name, args) {
+    var kg = document.getElementById('keepgoing'); if (kg) kg.remove();
     var p0 = Store.active(), harbor = !!(p0 && p0.course === 'harbor');
     // one engine, two courses: the harbor course has its own town map and district screens
     if (name === 'map' && harbor) name = 'town';

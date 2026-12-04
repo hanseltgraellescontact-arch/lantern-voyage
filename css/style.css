@@ -663,3 +663,4 @@ html.fitted,html.fitted body{overflow:hidden}
   .profile-card:hover,.visual.tappable .g1item:hover{transform:none}
 }
 .screen.paper{-webkit-user-select:text;user-select:text}
+.keepgoing{position:fixed;right:16px;bottom:16px;z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,.3)}

@@ -17,7 +17,7 @@ var Act = (function () {
       if (el.classList.contains('placed') && !o.movable) return;
       e.preventDefault();
       var sx = e.clientX, sy = e.clientY, moved = false;
-      el.setPointerCapture(e.pointerId); el.classList.add('lifted');
+      try { el.setPointerCapture(e.pointerId); } catch (x) {} el.classList.add('lifted'); // some touch screens refuse capture: never let that freeze a card
       if (o.onPick) o.onPick(el);
       function move(ev) { var k = window.__fitScale || 1, dx = (ev.clientX - sx) / k, dy = (ev.clientY - sy) / k; /* the screen may be scaled to fit */ if (Math.abs(dx) + Math.abs(dy) > 6) moved = true; el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(1.12)'; }
       function up(ev) {
@@ -570,6 +570,21 @@ var Act = (function () {
   }
 
   var TYPES = { sentence: sentence, sequence: sequence, catch: catchCount, trace: trace, sort: sort, tenframe: tenframe, join: join, takeaway: takeaway, lineup: lineup, match: match, pairs: pairs, pattern: pattern, clock: clockset, fairshare: fairshare, steps: steps };
-  function run(host, spec, onDone) { var s = typeof spec === 'function' ? spec() : spec; cur = { key: kindKey(s), seen: seenKind(s) }; TYPES[s.type](host, s, onDone); }
+  /* A way out, always: if an activity is not finished after 45 seconds, or anything goes wrong in it, a "Skip this one" button
+     appears, so a bug can never stop the lesson. Skipping is not marked wrong. */
+  var stuck = { t: null, host: null, done: null };
+  function showSkip(host, onDone, now) {
+    var f = U.$('.actfoot', host); if (!f || U.$('#actnext', host) || U.$('#actskip', host)) return;
+    var b = document.createElement('button'); b.className = 'btn plain' + (now ? ' pulse' : ''); b.id = 'actskip'; b.textContent = 'Skip this one ⏭';
+    b.onclick = function () { Audio2.stop(); clearTimeout(stuck.t); stuck.t = null; var d = stuck.done; stuck.done = null; if (d) d(); };
+    f.appendChild(b);
+  }
+  function run(host, spec, onDone) {
+    var once = false, done = function () { if (once) return; once = true; clearTimeout(stuck.t); stuck.t = null; stuck.done = null; onDone(); };
+    clearTimeout(stuck.t); stuck = { host: host, done: done, t: setTimeout(function () { if (document.body.contains(host)) showSkip(host, done); }, 45000) };
+    try { var s = typeof spec === 'function' ? spec() : spec; cur = { key: kindKey(s), seen: seenKind(s) }; TYPES[s.type](host, s, done); }
+    catch (e) { if (!U.$('.actfoot', host)) host.innerHTML = '<div class="act"><div class="actstage center"><p>Oops! This activity did not load.</p></div><div class="actfoot"></div></div>'; showSkip(host, done, true); }
+  }
+  window.addEventListener('error', function () { if (stuck.done && stuck.host && document.body.contains(stuck.host)) showSkip(stuck.host, stuck.done, true); });
   return { run: run, TYPES: TYPES, DIG: DIG, HOW: HOW, THEMES: THEMES };
 })();

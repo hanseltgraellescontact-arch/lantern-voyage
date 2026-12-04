@@ -1102,5 +1102,5 @@ var Quest = (function () {
     })(t0);
   }
 
-  return { solve: solve, showGuide: showGuide, walkthrough: walkthrough, confetti: confetti };
+  return { solve: solve, showGuide: showGuide, walkthrough: walkthrough, confetti: confetti, skipStep: function () { if (Q && Q.steps) next(); } };
 })();

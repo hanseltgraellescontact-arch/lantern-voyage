@@ -17,7 +17,7 @@ var Act = (function () {
       if (el.classList.contains('placed') && !o.movable) return;
       e.preventDefault();
       var sx = e.clientX, sy = e.clientY, moved = false;
-      el.setPointerCapture(e.pointerId); el.classList.add('lifted');
+      try { el.setPointerCapture(e.pointerId); } catch (x) {} el.classList.add('lifted');
       if (o.onPick) o.onPick(el);
       function move(ev) { var dx = ev.clientX - sx, dy = ev.clientY - sy; if (Math.abs(dx) + Math.abs(dy) > 6) moved = true; el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) scale(1.12)'; }
       function up(ev) {
@@ -470,6 +470,20 @@ var Act = (function () {
   }
 
   var TYPES = { sentence: sentence, sequence: sequence, catch: catchCount, trace: trace, sort: sort, tenframe: tenframe, join: join, takeaway: takeaway, lineup: lineup, match: match, pairs: pairs, pattern: pattern, clock: clockset };
-  function run(host, spec, onDone) { var s = typeof spec === 'function' ? spec() : spec; TYPES[s.type](host, s, onDone); }
+  /* A way out, always: after 45 seconds, or if anything goes wrong, a "Skip this one" button appears so a bug never stops the lesson. */
+  var stuck = { t: null, host: null, done: null };
+  function showSkip(host, now) {
+    var f = U.$('.actfoot', host); if (!f || U.$('#actnext', host) || U.$('#actskip', host)) return;
+    var b = document.createElement('button'); b.className = 'btn plain' + (now ? ' pulse' : ''); b.id = 'actskip'; b.textContent = 'Skip this one ⏭';
+    b.onclick = function () { try { Audio2.stop(); } catch (e) {} clearTimeout(stuck.t); stuck.t = null; var d = stuck.done; stuck.done = null; if (d) d(); };
+    f.appendChild(b);
+  }
+  function run(host, spec, onDone) {
+    var once = false, done = function () { if (once) return; once = true; clearTimeout(stuck.t); stuck.t = null; stuck.done = null; onDone(); };
+    clearTimeout(stuck.t); stuck = { host: host, done: done, t: setTimeout(function () { if (document.body.contains(host)) showSkip(host); }, 45000) };
+    try { var s = typeof spec === 'function' ? spec() : spec; TYPES[s.type](host, s, done); }
+    catch (e) { if (!U.$('.actfoot', host)) host.innerHTML = '<div class="act"><div class="actstage center"><p>Oops! This activity did not load.</p></div><div class="actfoot"></div></div>'; showSkip(host, true); }
+  }
+  window.addEventListener('error', function () { if (stuck.done && stuck.host && document.body.contains(stuck.host)) showSkip(stuck.host, true); });
   return { run: run, TYPES: TYPES, DIG: DIG, HOW: HOW, THEMES: THEMES };
 })();

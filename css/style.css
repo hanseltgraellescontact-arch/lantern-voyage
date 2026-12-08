@@ -538,3 +538,4 @@ body.g1 input{-webkit-user-select:text;user-select:text}
   .btn:hover,.map-island:hover .isle-body,.levelmap .stop:hover,.townmap .district:hover,.shadeable:hover{filter:none;opacity:1}
   .profile-card:hover,.visual.tappable .g1item:hover{transform:none}
 }
+.keepgoing{position:fixed;right:16px;bottom:16px;z-index:9999;box-shadow:0 6px 20px rgba(0,0,0,.3)}

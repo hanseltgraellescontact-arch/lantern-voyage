@@ -4,7 +4,15 @@ var App = (function () {
   var current = null;
 
   function register(name, fn) { screens[name] = fn; }
+  // if anything breaks inside a quest step, a "Keep going" button appears so the lesson is never stuck (activities have their own Skip)
+  window.addEventListener('error', function () {
+    if (current !== 'quest' || document.getElementById('keepgoing') || document.getElementById('actskip')) return;
+    var b = document.createElement('button'); b.id = 'keepgoing'; b.className = 'btn big green keepgoing'; b.textContent = 'Keep going ⏭';
+    b.onclick = function () { b.remove(); try { Audio2.stop(); } catch (e) {} try { Quest.skipStep(); } catch (e) { App.go('map'); } };
+    document.body.appendChild(b);
+  });
   function go(name, args) {
+    var kg = document.getElementById('keepgoing'); if (kg) kg.remove();
     var p0 = Store.active(), harbor = !!(p0 && p0.course === 'harbor');
     // one engine, two courses: the harbor course has its own town map and district screens
     if (name === 'map' && harbor) name = 'town';

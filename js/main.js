@@ -17,8 +17,12 @@ var App = (function () {
         var need = sc.scrollHeight;
         if (need * s <= vh) break;
         s = Math.max(0.55, Math.min(s, vh / need) - 0.005);
-        app.style.width = (100 / s) + 'vw'; app.style.height = (vh / s) + 'px'; app.style.minHeight = (vh / s) + 'px';
+        app.style.width = (100 / s) + 'vw'; app.style.minHeight = (vh / s) + 'px'; // height left free while measuring
       }
+      // a page too tall to fit even when shrunk (like a long "Hooray!" summary) is left full size and scrolls normally,
+      // so its buttons are never cut off out of reach
+      if (s < 1 && sc.scrollHeight * s > vh + 1) s = 1;
+      if (s < 1) app.style.height = (vh / s) + 'px';
       if (s < 1) { app.style.transformOrigin = '0 0'; app.style.transform = 'scale(' + s + ')'; document.documentElement.classList.add('fitted'); window.__fitScale = s; }
       else { app.style.width = ''; app.style.height = ''; app.style.minHeight = ''; }
     }

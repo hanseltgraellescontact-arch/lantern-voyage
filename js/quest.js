@@ -562,10 +562,16 @@ var Quest = (function () {
   function tapCount(board, prob) {
     var vis = U.$('.visual', board), items = U.$$('.g1item:not(.crossed), .cnt', vis), n = 0, total = items.length;
     if (!total) return;
-    var box = U.$('.choices', board);
-    if (box) box.classList.add('gated');
+    /* Tap-to-count is help, not a gate: the first few times the answers wait until he has counted (he learns how).
+       After that the answers are open right away and tapping is there only if he wants it. "I can count in my head"
+       always opens the answers at once. */
+    var p = Store.active(), learning = (p.tapCounts || 0) < 3 && !(Store.islandState(p, 'H0') || {}).lit, box = U.$('.choices', board);
+    p.tapCounts = (p.tapCounts || 0) + 1; Store.save();
+    if (box && learning) box.classList.add('gated');
     vis.classList.add('tappable');
-    vis.insertAdjacentHTML('afterend', '<div class="tapbar"><span>👆 Tap each one to count it!</span><span class="g1num" id="tcn"></span><button class="btn small plain" id="tcr">Start over</button></div>');
+    vis.insertAdjacentHTML('afterend', '<div class="tapbar"><span>👆 ' + (learning ? 'Tap each one to count it!' : 'Want to count? Tap each one.') + '</span><span class="g1num" id="tcn"></span><button class="btn small plain" id="tcr">Start over</button>' +
+      (learning ? '<button class="btn small" id="tcskip">I can count in my head ➜</button>' : '') + '</div>');
+    var sk = U.$('#tcskip', board); if (sk) sk.onclick = function () { if (box) box.classList.remove('gated'); sk.remove(); Audio2.stop(); };
     function mark(el, on, k) {
       if (el.tagName === 'SPAN') { el.classList.toggle('counted', on); var b = el.querySelector('.cbadge'); if (b) b.remove(); if (on) el.insertAdjacentHTML('beforeend', '<b class="cbadge">' + k + '</b>'); }
       else { el.classList.toggle('counted', on); }
@@ -580,8 +586,8 @@ var Quest = (function () {
         if (box) box.classList.remove('gated');
       });
     });
-    U.$('#tcr', board).onclick = function () { n = 0; items.forEach(function (el) { mark(el, false); }); U.$('#tcn', board).textContent = ''; if (box) box.classList.add('gated'); Audio2.speak('Let\'s count again. Tap each one.'); };
-    setTimeout(function () { if (!n) Audio2.speak('Tap each one to count it!'); }, 2600);
+    U.$('#tcr', board).onclick = function () { n = 0; items.forEach(function (el) { mark(el, false); }); U.$('#tcn', board).textContent = ''; if (box && learning && U.$('#tcskip', board)) box.classList.add('gated'); Audio2.speak('Let\'s count again. Tap each one.'); };
+    if (learning) setTimeout(function () { if (!n && box && box.classList.contains('gated')) Audio2.speak('Tap each one to count it!'); }, 2600);
   }
   function answerText(prob) {
     if (prob.type === 'shade' || prob.type === 'shadeSet') return 'color ' + prob.answer;
